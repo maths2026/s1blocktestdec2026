@@ -368,7 +368,7 @@
 
   <!-- PERSISTENT FOOTER -->
   <footer class="app-footer">
-    PHS | acamapps 2026 | v1.1
+    PHS | acamapps 2026 | v1a
   </footer>
 
   <!-- JAVASCRIPT CURRICULUM & PROCEDURAL QUESTION ENGINE -->
@@ -443,12 +443,22 @@
         id: 'coordinates_symmetry',
         code: 'T6',
         coveredSoFar: true,
-        name: 'Coordinates & Symmetry',
+        name: 'Coordinates & Line Symmetry',
         icon: '🧭',
         subtopics: [
           { id: 'coord_read_plot', name: 'Reading & Plotting Coordinates (4 Quadrants)' },
           { id: 'coord_midpoint_shape', name: 'Midpoints & Shape Vertices' },
-          { id: 'symmetry_lines_rot', name: 'Line Symmetry & Rotational Symmetry' }
+          { id: 'symmetry_lines', name: 'Line Symmetry' }
+        ]
+      },
+      {
+        id: 'rotational_symmetry',
+        code: 'T6b',
+        coveredSoFar: false,
+        name: 'Rotational Symmetry',
+        icon: '🔄',
+        subtopics: [
+          { id: 'symmetry_rotational', name: 'Order of Rotational Symmetry' }
         ]
       },
       {
@@ -541,8 +551,8 @@
     // =========================================================================
     // 2. APPLICATION STATE (with LocalStorage persistence)
     // =========================================================================
-    const STORAGE_VISIBLE_KEY = 'phs_s1_visible_topics_v2';
-    const STORAGE_CHECKLIST_KEY = 'phs_s1_pupil_checklist_v2';
+    const STORAGE_VISIBLE_KEY = 'phs_s1_visible_topics_v3';
+    const STORAGE_CHECKLIST_KEY = 'phs_s1_pupil_checklist_v3';
 
     function loadSavedVisibleTopics() {
       try {
@@ -1076,43 +1086,62 @@
 
       if (subId === 'coord_midpoint_shape') {
         const x1 = randInt(-4, 0);
-        const y1 = randInt(-3, 2);
-        const dx = pick([2, 4, 6]);
-        const dy = pick([2, 4]);
-        const x2 = x1 + dx;
-        const y2 = y1 + dy;
+        const x2 = x1 + pick([2, 4, 6]);
+        const y1 = randInt(-4, 0);
+        const y2 = y1 + pick([2, 4, 6]);
         const mx = (x1 + x2) / 2;
         const my = (y1 + y2) / 2;
+        const svg = buildCoordinateSVG([
+          { x: x1, y: y1, label: 'A' },
+          { x: x2, y: y2, label: 'B' }
+        ]);
         return {
-          prompt: `Find the coordinates of the <strong>midpoint</strong> of the line joining <strong>A(${x1}, ${y1})</strong> and <strong>B(${x2}, ${y2})</strong>.`,
+          prompt: `Find the coordinates of the <strong>midpoint</strong> of the line segment joining <strong>A(${x1}, ${y1})</strong> and <strong>B(${x2}, ${y2})</strong>:<br>${svg}`,
           answer: `(${mx}, ${my})`,
           acceptable: [`(${mx}, ${my})`, `(${mx},${my})`, `${mx}, ${my}`, `${mx},${my}`],
           placeholder: 'e.g. (1, 2)',
-          hint: 'Find the average of the x-coordinates and the average of the y-coordinates.',
-          worked: `Midpoint = ((${x1} + ${x2}) ÷ 2, (${y1} + ${y2}) ÷ 2) = <strong>(${mx}, ${my})</strong>.`
+          hint: 'Find the average (halfway value) of the x-coordinates, and the average of the y-coordinates.',
+          worked: `Midpoint x = (${x1} + ${x2}) ÷ 2 = ${mx}, and y = (${y1} + ${y2}) ÷ 2 = ${my}, giving <strong>(${mx}, ${my})</strong>.`
         };
       }
 
-      if (subId === 'symmetry_lines_rot') {
+      if (subId === 'symmetry_lines') {
         const shapes = [
-          { name: 'an equilateral triangle', lines: 3, rot: 3 },
-          { name: 'a square', lines: 4, rot: 4 },
-          { name: 'a rectangle (not a square)', lines: 2, rot: 2 },
-          { name: 'a regular pentagon', lines: 5, rot: 5 },
-          { name: 'a regular hexagon', lines: 6, rot: 6 },
-          { name: 'an isosceles triangle', lines: 1, rot: 1 }
+          { name: 'an equilateral triangle', lines: 3 },
+          { name: 'a square', lines: 4 },
+          { name: 'a rectangle (not a square)', lines: 2 },
+          { name: 'a regular pentagon', lines: 5 },
+          { name: 'a regular hexagon', lines: 6 },
+          { name: 'an isosceles triangle', lines: 1 }
         ];
         const s = pick(shapes);
-        const askLines = Math.random() < 0.5;
         return {
-          prompt: askLines
-            ? `How many <strong>lines of symmetry</strong> does <strong>${s.name}</strong> have?`
-            : `What is the <strong>order of rotational symmetry</strong> of <strong>${s.name}</strong>?`,
-          answer: String(askLines ? s.lines : s.rot),
-          acceptable: [String(askLines ? s.lines : s.rot)],
+          prompt: `How many <strong>lines of symmetry</strong> does <strong>${s.name}</strong> have?`,
+          answer: String(s.lines),
+          acceptable: [String(s.lines)],
           placeholder: 'Enter number',
-          hint: askLines ? 'Count how many ways you can fold the shape in half so both sides match.' : 'Count how many times the shape fits onto itself during a 360° turn.',
-          worked: `${s.name.charAt(0).toUpperCase() + s.name.slice(1)} has <strong>${askLines ? s.lines : s.rot}</strong>.`
+          hint: 'Count how many ways you can fold the shape in half so both sides match.',
+          worked: `${s.name.charAt(0).toUpperCase() + s.name.slice(1)} has <strong>${s.lines}</strong> line(s) of symmetry.`
+        };
+      }
+
+      if (subId === 'symmetry_rotational') {
+        const shapes = [
+          { name: 'an equilateral triangle', rot: 3 },
+          { name: 'a square', rot: 4 },
+          { name: 'a rectangle (not a square)', rot: 2 },
+          { name: 'a regular pentagon', rot: 5 },
+          { name: 'a regular hexagon', rot: 6 },
+          { name: 'a parallelogram (not a rectangle)', rot: 2 }
+        ];
+        const s = pick(shapes);
+        return {
+          prompt: `What is the <strong>order of rotational symmetry</strong> of <strong>${s.name}</strong>?`,
+          answer: String(s.rot),
+          acceptable: [String(s.rot)],
+          placeholder: 'Enter order',
+          hint: 'Count how many times the shape fits onto itself during one full 360° turn.',
+          worked: `${s.name.charAt(0).toUpperCase() + s.name.slice(1)} has rotational symmetry of order <strong>${s.rot}</strong>.`
         };
       }
 
