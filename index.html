@@ -40,7 +40,7 @@
     .app-footer {
       text-align: center;
       padding: 14px 16px;
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: #5A5A5A;
       background: #FFFFFF;
@@ -93,7 +93,7 @@
       </div>
 
       <!-- Study Mode Switcher -->
-      <div class="flex items-center bg-crimson-dark p-1 rounded-xl border border-white/20 text-xs sm:text-sm font-semibold">
+      <div class="flex flex-wrap items-center bg-crimson-dark p-1 rounded-xl border border-white/20 text-xs sm:text-sm font-semibold gap-0.5">
         <button onclick="switchMode('practice')" id="tab-practice" class="px-3 py-1.5 rounded-lg bg-gold text-crimson-dark font-bold shadow transition">
           Topic Practice
         </button>
@@ -102,6 +102,10 @@
         </button>
         <button onclick="switchMode('test')" id="tab-test" class="px-3 py-1.5 rounded-lg text-white/90 hover:text-white transition">
           40-Mark Block Test
+        </button>
+        <button onclick="switchMode('checklist')" id="tab-checklist" class="px-3 py-1.5 rounded-lg text-white/90 hover:text-white transition flex items-center gap-1.5">
+          <span>My Progress Checklist</span>
+          <span id="checklistBadgeCount" class="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-amber-200 font-bold">0</span>
         </button>
       </div>
 
@@ -158,8 +162,36 @@
 
       <!-- Hierarchical Topic & Subtopic Tree -->
       <div class="p-3">
+        <!-- Topic Visibility Manager Button -->
+        <div class="mb-2.5 flex items-center justify-between gap-1.5">
+          <button onclick="toggleTopicManager()" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-crimson-dark font-bold text-xs flex items-center justify-between transition shadow-2xs">
+            <span class="flex items-center gap-1.5">
+              <span>👁️</span>
+              <span>Show / Hide Topics</span>
+            </span>
+            <span id="visibleTopicsCountPill" class="px-2 py-0.5 rounded-full bg-crimson text-white text-[10px] font-extrabold">13/13</span>
+          </button>
+        </div>
+
+        <!-- Collapsible Topic Visibility Drawer -->
+        <div id="topicVisibilityDrawer" class="hidden mb-3 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Active Curriculum Filter</span>
+            <button onclick="toggleTopicManager()" class="text-xs text-slate-400 hover:text-crimson font-bold">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+            <button onclick="applyTopicPreset('COVERED')" class="py-1.5 px-2 rounded-lg bg-crimson text-white hover:bg-crimson-dark transition text-center shadow-2xs">
+              Covered So Far
+            </button>
+            <button onclick="applyTopicPreset('ALL')" class="py-1.5 px-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-center">
+              Full Year (All)
+            </button>
+          </div>
+          <div id="topicVisibilityCheckboxes" class="max-h-52 overflow-y-auto space-y-1 pr-1 text-xs"></div>
+        </div>
+
         <button onclick="selectTopic('ALL', 'ALL')" id="topic-btn-ALL" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-sm mb-2 flex items-center justify-between bg-crimson text-white shadow-sm transition">
-          <span>📚 All 8 S1 Block Topics</span>
+          <span id="allTopicsBtnLabel">📚 All Active S1 Topics</span>
           <span class="text-xs bg-gold text-crimson-dark font-extrabold px-2 py-0.5 rounded-full">∞</span>
         </button>
         <div id="topicTree" class="space-y-1.5"></div>
@@ -192,7 +224,7 @@
                 <span class="text-gold">›</span>
                 <span id="crumbBge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">All BGE Levels</span>
               </div>
-              <h2 id="viewTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">All 8 S1 Block Topics</h2>
+              <h2 id="viewTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">All S1 Block Topics</h2>
               <p id="viewSubtitle" class="text-sm text-slate-500 mt-0.5">Every question is freshly generated to match your chosen Topic, Subtopic, and BGE Level.</p>
             </div>
 
@@ -257,7 +289,7 @@
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-crimson-dark font-extrabold text-xs mb-1">PHS S1 Assessment Simulation</span>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">40-Mark S1 Block Test</h2>
-            <p class="text-sm text-slate-500">20 freshly generated questions (2 marks each) balanced across all 8 S1 curriculum topics.</p>
+            <p class="text-sm text-slate-500">20 freshly generated questions (2 marks each) balanced across active S1 curriculum topics.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <button onclick="startNewBlockTest()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition">
@@ -286,59 +318,94 @@
         <div id="testQuestionsContainer" class="space-y-4"></div>
       </div>
 
+      <!-- ==================== MODE 4: PUPIL SELF-ASSESSMENT CHECKLIST ==================== -->
+      <div id="view-checklist" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 border-t-4 border-t-crimson">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-crimson-dark font-extrabold text-xs mb-1">PHS Pupil Self-Reflection</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">My S1 Mathematics Progress Checklist</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Rate your confidence for each skill. Your ratings are saved automatically on this device, and you can jump straight into targeted practice.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200 cursor-pointer">
+                <input type="checkbox" id="checklistFilterHiddenToggle" checked onchange="renderChecklistView()" class="rounded text-crimson focus:ring-crimson">
+                <span>Only show active topics</span>
+              </label>
+              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+                Print Checklist
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Confidence Counters -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs font-bold text-emerald-800">🟢 Confident</div>
+              <div class="text-2xl font-extrabold text-emerald-700 mt-0.5" id="count-confident">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-xs font-bold text-amber-800">🟡 Getting There</div>
+              <div class="text-2xl font-extrabold text-amber-700 mt-0.5" id="count-developing">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-xs font-bold text-rose-800">🔴 Need More Practice</div>
+              <div class="text-2xl font-extrabold text-rose-700 mt-0.5" id="count-practice">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-slate-600">⚪ Not Rated Yet</div>
+              <div class="text-2xl font-extrabold text-slate-700 mt-0.5" id="count-unrated">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="checklistTopicsContainer" class="space-y-4"></div>
+      </div>
+
     </main>
   </div>
 
   <!-- PERSISTENT FOOTER -->
   <footer class="app-footer">
-    PHS | acamapps 2026 | v1.0
+    PHS | acamapps 2026 | v1.1
   </footer>
 
   <!-- JAVASCRIPT CURRICULUM & PROCEDURAL QUESTION ENGINE -->
   <script>
     // =========================================================================
-    // 1. CURRICULUM TAXONOMY (8 S1 BGE Topics + Subtopics)
+    // 1. FULL-YEAR S1 CURRICULUM TAXONOMY (Covered: Whole numbers, operations, BODMAS, decimals, angles, coordinates, fractions & percentages)
     // =========================================================================
     const CURRICULUM = [
       {
         id: 'whole_numbers',
         code: 'T1',
+        coveredSoFar: true,
         name: 'Whole Numbers & Place Value',
         icon: '🔢',
         subtopics: [
           { id: 'place_value', name: 'Place Value & Ordering' },
-          { id: 'rounding', name: 'Rounding (10, 100, 1000)' },
-          { id: 'written_add_sub', name: 'Written Addition & Subtraction' },
-          { id: 'mult_div_powers', name: 'Multiply & Divide by 10, 100, 1000' },
-          { id: 'written_mult_div', name: 'Written Multiplication & Division' }
+          { id: 'rounding', name: 'Rounding Whole Numbers (10, 100, 1000)' },
+          { id: 'mult_div_powers', name: 'Multiply & Divide by 10, 100, 1000 & Multiples' }
         ]
       },
       {
-        id: 'decimals',
+        id: 'whole_ops',
         code: 'T2',
-        name: 'Decimals',
-        icon: '🎯',
+        coveredSoFar: true,
+        name: 'Whole Number Operations (+, −, ×, ÷)',
+        icon: '➕',
         subtopics: [
-          { id: 'dec_place_order', name: 'Decimal Place Value & Ordering' },
-          { id: 'dec_rounding', name: 'Rounding Decimals (1 d.p. / 2 d.p.)' },
-          { id: 'dec_add_sub', name: 'Adding & Subtracting Decimals' },
-          { id: 'dec_mult_div', name: 'Multiplying & Dividing Decimals' }
-        ]
-      },
-      {
-        id: 'negative_numbers',
-        code: 'T3',
-        name: 'Negative Numbers',
-        icon: '🌡️',
-        subtopics: [
-          { id: 'neg_order_temp', name: 'Temperature & Ordering Integers' },
-          { id: 'neg_add_sub', name: 'Adding & Subtracting Integers' },
-          { id: 'neg_mult_div', name: 'Multiplying & Dividing Integers' }
+          { id: 'written_add', name: 'Addition of Whole Numbers' },
+          { id: 'written_sub', name: 'Subtraction of Whole Numbers' },
+          { id: 'written_mult', name: 'Multiplication of Whole Numbers' },
+          { id: 'written_div', name: 'Division of Whole Numbers' }
         ]
       },
       {
         id: 'order_of_operations',
-        code: 'T4',
+        code: 'T3',
+        coveredSoFar: true,
         name: 'Order of Operations (BODMAS)',
         icon: '⚙️',
         subtopics: [
@@ -348,19 +415,46 @@
         ]
       },
       {
-        id: 'multiples_factors_primes',
-        code: 'T5',
-        name: 'Multiples, Factors & Primes',
-        icon: '🧩',
+        id: 'decimals',
+        code: 'T4',
+        coveredSoFar: true,
+        name: 'Decimals & Powers of 10',
+        icon: '🎯',
         subtopics: [
-          { id: 'multiples_lcm', name: 'Multiples & Lowest Common Multiple (LCM)' },
-          { id: 'factors_hcf', name: 'Factors & Highest Common Factor (HCF)' },
-          { id: 'primes_decomp', name: 'Prime Numbers & Prime Factorisation' }
+          { id: 'dec_place_order', name: 'Decimals 1: Place Value, Ordering & Rounding' },
+          { id: 'dec_add_sub', name: 'Adding & Subtracting Decimals' },
+          { id: 'dec_mult_div', name: 'Multiplying & Dividing Decimals (× and ÷)' },
+          { id: 'dec_powers_10', name: 'Multiply & Divide Decimals by 10, 100 & Multiples' }
+        ]
+      },
+      {
+        id: 'angles',
+        code: 'T5',
+        coveredSoFar: true,
+        name: 'Angles (Basics & Angle Properties)',
+        icon: '📐',
+        subtopics: [
+          { id: 'angles_types_est', name: 'Angles 1: Acute, Obtuse, Reflex & Right Angles' },
+          { id: 'angles_line_point', name: 'Angles on a Straight Line & Around a Point' },
+          { id: 'angles_triangles_vert', name: 'Angles ctd: Triangles & Vertically Opposite Angles' }
+        ]
+      },
+      {
+        id: 'coordinates_symmetry',
+        code: 'T6',
+        coveredSoFar: true,
+        name: 'Coordinates & Symmetry',
+        icon: '🧭',
+        subtopics: [
+          { id: 'coord_read_plot', name: 'Reading & Plotting Coordinates (4 Quadrants)' },
+          { id: 'coord_midpoint_shape', name: 'Midpoints & Shape Vertices' },
+          { id: 'symmetry_lines_rot', name: 'Line Symmetry & Rotational Symmetry' }
         ]
       },
       {
         id: 'fractions_percentages',
-        code: 'T6',
+        code: 'T9',
+        coveredSoFar: true,
         name: 'Fractions & Percentages',
         icon: '🍕',
         subtopics: [
@@ -371,10 +465,35 @@
         ]
       },
       {
-        id: 'algebra_expressions',
+        id: 'negative_numbers',
         code: 'T7',
+        coveredSoFar: false,
+        name: 'Negative Numbers',
+        icon: '🌡️',
+        subtopics: [
+          { id: 'neg_order_temp', name: 'Temperature & Ordering Integers' },
+          { id: 'neg_add_sub', name: 'Adding & Subtracting Integers' },
+          { id: 'neg_mult_div', name: 'Multiplying & Dividing Integers' }
+        ]
+      },
+      {
+        id: 'multiples_factors_primes',
+        code: 'T8',
+        coveredSoFar: false,
+        name: 'Multiples, Factors & Primes',
+        icon: '🧩',
+        subtopics: [
+          { id: 'multiples_lcm', name: 'Multiples & Lowest Common Multiple (LCM)' },
+          { id: 'factors_hcf', name: 'Factors & Highest Common Factor (HCF)' },
+          { id: 'primes_decomp', name: 'Prime Numbers & Prime Factorisation' }
+        ]
+      },
+      {
+        id: 'algebra_expressions',
+        code: 'T10',
+        coveredSoFar: false,
         name: 'Algebra: Expressions & Equations',
-        icon: '📐',
+        icon: '🔤',
         subtopics: [
           { id: 'alg_collect_terms', name: 'Collecting Like Terms' },
           { id: 'alg_substitution', name: 'Evaluating Expressions (Substitution)' },
@@ -383,23 +502,71 @@
         ]
       },
       {
-        id: 'coordinates_angles',
-        code: 'T8',
-        name: 'Coordinates & Angles',
-        icon: '🧭',
+        id: 'measurement_area_vol',
+        code: 'T11',
+        coveredSoFar: false,
+        name: 'Perimeter, Area & Volume',
+        icon: '📏',
         subtopics: [
-          { id: 'coord_read_plot', name: 'Reading Coordinates (4 Quadrants)' },
-          { id: 'coord_midpoint_shape', name: 'Midpoints & Shape Vertices' },
-          { id: 'angles_lines_triangles', name: 'Angles on Lines, Points & Triangles' }
+          { id: 'meas_units_perim', name: 'Unit Conversions & Perimeter' },
+          { id: 'meas_area_rect_tri', name: 'Area of Rectangles & Triangles' },
+          { id: 'meas_vol_cuboid', name: 'Volume of Cubes & Cuboids' }
+        ]
+      },
+      {
+        id: 'time_sdt',
+        code: 'T12',
+        coveredSoFar: false,
+        name: 'Time & Speed, Distance, Time',
+        icon: '⏱️',
+        subtopics: [
+          { id: 'time_12_24_intervals', name: '12/24-Hour Clock & Time Intervals' },
+          { id: 'time_sdt_calc', name: 'Speed, Distance & Time Calculations' }
+        ]
+      },
+      {
+        id: 'data_ratio_prob',
+        code: 'T13',
+        coveredSoFar: false,
+        name: 'Statistics, Ratio & Probability',
+        icon: '📊',
+        subtopics: [
+          { id: 'stat_averages_range', name: 'Mean, Median, Mode & Range' },
+          { id: 'ratio_simplify_share', name: 'Simplifying & Sharing in a Ratio' },
+          { id: 'prob_simple', name: 'Probability Scale & Simple Probability' }
         ]
       }
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE
+    // 2. APPLICATION STATE (with LocalStorage persistence)
     // =========================================================================
+    const STORAGE_VISIBLE_KEY = 'phs_s1_visible_topics_v2';
+    const STORAGE_CHECKLIST_KEY = 'phs_s1_pupil_checklist_v2';
+
+    function loadSavedVisibleTopics() {
+      try {
+        const raw = localStorage.getItem(STORAGE_VISIBLE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return CURRICULUM.filter(t => t.coveredSoFar).map(t => t.id);
+    }
+
+    function loadSavedChecklist() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CHECKLIST_KEY);
+        if (raw) return JSON.parse(raw) || {};
+      } catch (e) {}
+      return {};
+    }
+
     const state = {
       mode: 'practice',
+      visibleTopics: loadSavedVisibleTopics(),
+      checklist: loadSavedChecklist(),
       selectedTopic: 'ALL',
       selectedSubtopic: 'ALL',
       selectedBge: 'ALL',
@@ -414,6 +581,19 @@
       },
       resetConfirmPending: false
     };
+
+    function saveVisibleTopics() {
+      try { localStorage.setItem(STORAGE_VISIBLE_KEY, JSON.stringify(state.visibleTopics)); } catch (e) {}
+    }
+
+    function saveChecklist() {
+      try { localStorage.setItem(STORAGE_CHECKLIST_KEY, JSON.stringify(state.checklist)); } catch (e) {}
+    }
+
+    function getActiveTopics() {
+      const list = CURRICULUM.filter(t => state.visibleTopics.includes(t.id));
+      return list.length > 0 ? list : CURRICULUM;
+    }
 
     // =========================================================================
     // 3. MATH & RANDOM HELPERS
@@ -434,11 +614,10 @@
       return `<pre class="chimney-grid inline-block bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-base font-bold text-slate-800 my-1">${line1}\n${line2}\n${rule}</pre>`;
     }
 
-    // Grid-line accurate SVG 4-quadrant Cartesian plane (-5 to 5)
     function buildCoordinateSVG(points) {
       const size = 260;
       const pad = 26;
-      const step = (size - 2 * pad) / 10; // exact grid spacing
+      const step = (size - 2 * pad) / 10;
       const toSvgX = (x) => pad + (x + 5) * step;
       const toSvgY = (y) => pad + (5 - y) * step;
 
@@ -450,15 +629,11 @@
         const isAxis = i === 0;
         const stroke = isAxis ? '#990000' : '#CBD5E1';
         const strokeW = isAxis ? '1.8' : '1';
-        // Vertical grid line
         gridLines += `<line x1="${pos}" y1="${pad}" x2="${pos}" y2="${size - pad}" stroke="${stroke}" stroke-width="${strokeW}" />`;
-        // Horizontal grid line
         gridLines += `<line x1="${pad}" y1="${pos}" x2="${size - pad}" y2="${pos}" stroke="${stroke}" stroke-width="${strokeW}" />`;
 
         if (i !== 0) {
-          // X-axis tick numbers
           axisLabels += `<text x="${pos}" y="${toSvgY(0) + 13}" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#475569" text-anchor="middle">${i}</text>`;
-          // Y-axis tick numbers
           axisLabels += `<text x="${toSvgX(0) - 7}" y="${pos + 3}" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#475569" text-anchor="end">${-i}</text>`;
         }
       }
@@ -489,7 +664,7 @@
     }
 
     // =========================================================================
-    // 4. PROCEDURAL QUESTION GENERATORS (All 8 Topics x 3 BGE Levels)
+    // 4. PROCEDURAL QUESTION GENERATORS
     // =========================================================================
     function chooseEffectiveBge(requestedBge) {
       if (requestedBge !== 'ALL') return requestedBge;
@@ -498,7 +673,10 @@
 
     function generateQuestion(topicId = 'ALL', subtopicId = 'ALL', requestedBge = 'ALL') {
       const bge = chooseEffectiveBge(requestedBge);
-      let topicObj = topicId === 'ALL' ? pick(CURRICULUM) : CURRICULUM.find(t => t.id === topicId);
+      const activeList = getActiveTopics();
+      let topicObj = topicId === 'ALL'
+        ? pick(activeList)
+        : (CURRICULUM.find(t => t.id === topicId) || pick(activeList));
       let subObj = subtopicId === 'ALL'
         ? pick(topicObj.subtopics)
         : topicObj.subtopics.find(s => s.id === subtopicId) || pick(topicObj.subtopics);
@@ -517,7 +695,7 @@
     }
 
     function buildQuestionBySubtopic(topicId, subId, bge) {
-      // -------------------- TOPIC 1: WHOLE NUMBERS --------------------
+      // -------------------- TOPIC 1: WHOLE NUMBERS & PLACE VALUE --------------------
       if (subId === 'place_value') {
         if (bge === 'Second Level') {
           const d = [randInt(1, 9), randInt(1, 9), randInt(1, 9), randInt(1, 9)];
@@ -597,235 +775,96 @@
         }
       }
 
-      if (subId === 'written_add_sub') {
-        const isAdd = Math.random() < 0.5;
-        if (bge === 'Second Level') {
-          const a = randInt(320, 890);
-          const b = randInt(115, 310);
-          const ans = isAdd ? a + b : a - b;
-          return {
-            prompt: `Calculate:<br>${formatChimney(a, b, isAdd ? '+' : '−')}`,
-            answer: String(ans),
-            acceptable: [String(ans)],
-            placeholder: 'Enter answer',
-            hint: 'Line up the units, tens, and hundreds columns carefully.',
-            worked: `${a} ${isAdd ? '+' : '−'} ${b} = <strong>${ans}</strong>.`
-          };
-        } else if (bge === 'Third Level') {
-          const a = randInt(3450, 8920);
-          const b = randInt(1285, 3390);
-          const ans = isAdd ? a + b : a - b;
-          return {
-            prompt: `Calculate:<br>${formatChimney(a, b, isAdd ? '+' : '−')}`,
-            answer: String(ans),
-            acceptable: [String(ans), ans.toLocaleString()],
-            placeholder: 'Enter answer',
-            hint: 'Remember to carry or exchange across columns when needed.',
-            worked: `${a.toLocaleString()} ${isAdd ? '+' : '−'} ${b.toLocaleString()} = <strong>${ans.toLocaleString()}</strong>.`
-          };
-        } else {
-          const total = randInt(5000, 9500);
-          const p1 = randInt(1450, 2800);
-          const p2 = randInt(1250, 2100);
-          const ans = total - (p1 + p2);
-          return {
-            prompt: `A school fundraiser sets a target of <strong>£${total.toLocaleString()}</strong>. S1 raises <strong>£${p1.toLocaleString()}</strong> and S2 raises <strong>£${p2.toLocaleString()}</strong>. How much more is needed to reach the target?`,
-            answer: String(ans),
-            acceptable: [String(ans), `£${ans}`, ans.toLocaleString(), `£${ans.toLocaleString()}`],
-            placeholder: 'e.g. 1250',
-            hint: 'First add S1 and S2 together, then subtract from the total target.',
-            worked: `Raised so far = £${p1.toLocaleString()} + £${p2.toLocaleString()} = £${(p1 + p2).toLocaleString()}. Remaining = £${total.toLocaleString()} − £${(p1 + p2).toLocaleString()} = <strong>£${ans.toLocaleString()}</strong>.`
-          };
-        }
-      }
-
       if (subId === 'mult_div_powers') {
-        const mult = Math.random() < 0.5;
-        const factor = bge === 'Second Level' ? pick([10, 100]) : pick([10, 100, 1000]);
+        const mult = Math.random() < 0.65;
+        const basePow = bge === 'Second Level' ? pick([10, 100]) : pick([10, 100, 1000]);
+        const multDigit = bge === 'Second Level' ? 1 : pick([1, 2, 3, 4, 5]);
+        const factor = basePow * multDigit;
         if (mult) {
-          const n = bge === 'Fourth Level' ? randInt(125, 890) : randInt(14, 96);
+          const n = bge === 'Fourth Level' ? randInt(125, 490) : randInt(14, 86);
           const ans = n * factor;
           return {
             prompt: `Calculate: <strong>${n} × ${factor.toLocaleString()}</strong>`,
             answer: String(ans),
             acceptable: [String(ans), ans.toLocaleString()],
             placeholder: 'Enter answer',
-            hint: `Move each digit ${Math.log10(factor)} place(s) to the left.`,
-            worked: `${n} × ${factor.toLocaleString()} = <strong>${ans.toLocaleString()}</strong>.`
+            hint: multDigit > 1 ? `First multiply ${n} by ${multDigit}, then multiply by ${basePow}.` : `Move each digit ${Math.log10(basePow)} place(s) to the left.`,
+            worked: multDigit > 1
+              ? `${n} × ${multDigit} = ${n * multDigit}, then × ${basePow} = <strong>${ans.toLocaleString()}</strong>.`
+              : `${n} × ${factor.toLocaleString()} = <strong>${ans.toLocaleString()}</strong>.`
           };
         } else {
           const base = bge === 'Fourth Level' ? randInt(24, 185) : randInt(12, 95);
-          const start = base * factor;
+          const start = base * basePow;
           return {
-            prompt: `Calculate: <strong>${start.toLocaleString()} ÷ ${factor.toLocaleString()}</strong>`,
+            prompt: `Calculate: <strong>${start.toLocaleString()} ÷ ${basePow.toLocaleString()}</strong>`,
             answer: String(base),
             acceptable: [String(base)],
             placeholder: 'Enter answer',
-            hint: `Move each digit ${Math.log10(factor)} place(s) to the right.`,
-            worked: `${start.toLocaleString()} ÷ ${factor.toLocaleString()} = <strong>${base}</strong>.`
+            hint: `Move each digit ${Math.log10(basePow)} place(s) to the right.`,
+            worked: `${start.toLocaleString()} ÷ ${basePow.toLocaleString()} = <strong>${base}</strong>.`
           };
         }
       }
 
-      if (subId === 'written_mult_div') {
-        const isMult = Math.random() < 0.5;
-        if (isMult) {
-          const a = bge === 'Second Level' ? randInt(24, 89) : randInt(124, 486);
-          const b = bge === 'Fourth Level' ? randInt(12, 26) : randInt(4, 9);
-          const ans = a * b;
-          return {
-            prompt: `Calculate:<br>${formatChimney(a, b, '×')}`,
-            answer: String(ans),
-            acceptable: [String(ans), ans.toLocaleString()],
-            placeholder: 'Enter product',
-            hint: 'Multiply each digit starting from the units column and add carried digits.',
-            worked: `${a} × ${b} = <strong>${ans.toLocaleString()}</strong>.`
-          };
-        } else {
-          const divisor = bge === 'Second Level' ? randInt(3, 7) : randInt(4, 9);
-          const quotient = bge === 'Fourth Level' ? randInt(125, 468) : randInt(34, 145);
-          const dividend = divisor * quotient;
-          return {
-            prompt: `Calculate: <strong>${dividend.toLocaleString()} ÷ ${divisor}</strong>`,
-            answer: String(quotient),
-            acceptable: [String(quotient)],
-            placeholder: 'Enter quotient',
-            hint: `Use short division ("bus stop" method) dividing by ${divisor}.`,
-            worked: `${dividend.toLocaleString()} ÷ ${divisor} = <strong>${quotient}</strong>.`
-          };
-        }
-      }
-
-      // -------------------- TOPIC 2: DECIMALS --------------------
-      if (subId === 'dec_place_order') {
-        const whole = randInt(2, 9);
-        const a = roundTo(whole + randInt(1, 8) / 10, 1);
-        const b = roundTo(whole + randInt(11, 89) / 100, 2);
-        const c = roundTo(whole + randInt(105, 895) / 1000, 3);
-        const list = [a, b, c].sort(() => Math.random() - 0.5);
-        const largest = Math.max(a, b, c);
+      // -------------------- TOPIC 2: WHOLE NUMBER OPERATIONS --------------------
+      if (subId === 'written_add') {
+        const a = bge === 'Second Level' ? randInt(320, 890) : randInt(3450, 8920);
+        const b = bge === 'Second Level' ? randInt(115, 480) : randInt(1285, 4390);
+        const ans = a + b;
         return {
-          prompt: `Which of these decimals is the <strong>largest</strong>? <br><span class="font-mono text-base font-bold text-crimson mt-1 inline-block">${list.join(' ,  ')}</span>`,
-          answer: String(largest),
-          acceptable: [String(largest)],
-          placeholder: 'Enter largest decimal',
-          hint: 'Add trailing zeros so all decimals have 3 decimal places, then compare.',
-          worked: `Comparing tenths, hundredths, and thousandths gives <strong>${largest}</strong> as the largest.`
+          prompt: `Calculate:<br>${formatChimney(a, b, '+')}`,
+          answer: String(ans),
+          acceptable: [String(ans), ans.toLocaleString()],
+          placeholder: 'Enter sum',
+          hint: 'Line up the units, tens, hundreds, and thousands columns carefully.',
+          worked: `${a.toLocaleString()} + ${b.toLocaleString()} = <strong>${ans.toLocaleString()}</strong>.`
         };
       }
 
-      if (subId === 'dec_rounding') {
-        const dp = bge === 'Second Level' ? 1 : 2;
-        const raw = roundTo(randInt(3, 25) + randInt(114, 889) / 1000, 3);
-        const ans = roundTo(raw, dp);
-        return {
-          prompt: `Round <strong>${raw}</strong> to <strong>${dp} decimal place${dp > 1 ? 's' : ''}</strong>.`,
-          answer: ans.toFixed(dp),
-          acceptable: [ans.toFixed(dp), String(ans)],
-          placeholder: dp === 1 ? 'e.g. 4.7' : 'e.g. 4.73',
-          hint: `Look at the ${dp === 1 ? 'hundredths (2nd)' : 'thousandths (3rd)'} digit after the decimal point.`,
-          worked: `${raw} rounded to ${dp} d.p. is <strong>${ans.toFixed(dp)}</strong>.`
-        };
-      }
-
-      if (subId === 'dec_add_sub') {
-        const isAdd = Math.random() < 0.5;
-        const a = roundTo(randInt(12, 48) + randInt(15, 85) / 100, 2);
-        const b = roundTo(randInt(3, 11) + randInt(1, 9) / 10, 1);
-        const ans = roundTo(isAdd ? a + b : a - b, 2);
-        return {
-          prompt: `Calculate: <strong>${a.toFixed(2)} ${isAdd ? '+' : '−'} ${b}</strong>`,
-          answer: ans.toFixed(2),
-          acceptable: [ans.toFixed(2), String(ans)],
-          placeholder: 'e.g. 18.45',
-          hint: 'Line up the decimal points vertically and write a placeholder zero if needed.',
-          worked: `${a.toFixed(2)} ${isAdd ? '+' : '−'} ${b.toFixed(2)} = <strong>${ans.toFixed(2)}</strong>.`
-        };
-      }
-
-      if (subId === 'dec_mult_div') {
-        if (bge === 'Second Level') {
-          const a = roundTo(randInt(2, 18) + randInt(1, 9) / 10, 1);
-          const ans = roundTo(a * 10, 1);
-          return {
-            prompt: `Calculate: <strong>${a} × 10</strong>`,
-            answer: String(ans),
-            acceptable: [String(ans)],
-            placeholder: 'Enter answer',
-            hint: 'Move the digits one place to the left past the decimal point.',
-            worked: `${a} × 10 = <strong>${ans}</strong>.`
-          };
-        } else {
-          const a = roundTo(randInt(2, 9) + randInt(12, 85) / 100, 2);
-          const mult = randInt(3, 8);
-          const ans = roundTo(a * mult, 2);
-          return {
-            prompt: `Calculate: <strong>${a.toFixed(2)} × ${mult}</strong>`,
-            answer: ans.toFixed(2),
-            acceptable: [ans.toFixed(2), String(ans)],
-            placeholder: 'e.g. 14.56',
-            hint: 'Keep the decimal point directly below the decimal point in the question.',
-            worked: `${a.toFixed(2)} × ${mult} = <strong>${ans.toFixed(2)}</strong>.`
-          };
-        }
-      }
-
-      // -------------------- TOPIC 3: NEGATIVE NUMBERS --------------------
-      if (subId === 'neg_order_temp') {
-        const start = randInt(-9, -2);
-        const rise = randInt(5, 14);
-        const end = start + rise;
-        return {
-          prompt: `At midnight in Aviemore the temperature was <strong>${start}°C</strong>. By midday it had risen by <strong>${rise}°C</strong>. What was the temperature at midday?`,
-          answer: String(end),
-          acceptable: [String(end), `${end}°C`, `${end}C`, `+${end}`],
-          placeholder: 'e.g. 4',
-          hint: 'Count up from ' + start + ' through 0 on a vertical thermometer.',
-          worked: `${start} + ${rise} = <strong>${end}°C</strong>.`
-        };
-      }
-
-      if (subId === 'neg_add_sub') {
-        const a = randInt(-12, 8);
-        const b = randInt(4, 15);
-        if (bge === 'Fourth Level') {
-          const c = -randInt(3, 11);
-          const ans = a - c;
-          return {
-            prompt: `Calculate: <strong>${a} − (${c})</strong>`,
-            answer: String(ans),
-            acceptable: [String(ans)],
-            placeholder: 'Enter integer',
-            hint: 'Subtracting a negative number is the same as adding a positive number.',
-            worked: `${a} − (${c}) = ${a} + ${Math.abs(c)} = <strong>${ans}</strong>.`
-          };
-        }
+      if (subId === 'written_sub') {
+        const a = bge === 'Second Level' ? randInt(520, 980) : randInt(4450, 9520);
+        const b = bge === 'Second Level' ? randInt(145, 490) : randInt(1285, 3890);
         const ans = a - b;
         return {
-          prompt: `Calculate: <strong>${a} − ${b}</strong>`,
+          prompt: `Calculate:<br>${formatChimney(a, b, '−')}`,
           answer: String(ans),
-          acceptable: [String(ans)],
-          placeholder: 'e.g. -7',
-          hint: 'Start at ' + a + ' on the number line and move ' + b + ' steps to the left.',
-          worked: `${a} − ${b} = <strong>${ans}</strong>.`
+          acceptable: [String(ans), ans.toLocaleString()],
+          placeholder: 'Enter difference',
+          hint: 'Subtract from right to left, exchanging from the next column when needed.',
+          worked: `${a.toLocaleString()} − ${b.toLocaleString()} = <strong>${ans.toLocaleString()}</strong>.`
         };
       }
 
-      if (subId === 'neg_mult_div') {
-        const a = -randInt(3, 9);
-        const b = bge === 'Fourth Level' ? -randInt(3, 8) : randInt(3, 8);
+      if (subId === 'written_mult') {
+        const a = bge === 'Second Level' ? randInt(24, 89) : randInt(124, 486);
+        const b = bge === 'Fourth Level' ? randInt(12, 26) : randInt(4, 9);
         const ans = a * b;
         return {
-          prompt: `Calculate: <strong>(${a}) × (${b})</strong>`,
+          prompt: `Calculate:<br>${formatChimney(a, b, '×')}`,
           answer: String(ans),
-          acceptable: [String(ans)],
-          placeholder: 'Enter integer',
-          hint: 'Different signs give a negative answer; same signs give a positive answer.',
-          worked: `(${a}) × (${b}) = <strong>${ans}</strong>.`
+          acceptable: [String(ans), ans.toLocaleString()],
+          placeholder: 'Enter product',
+          hint: 'Multiply each digit starting from the units column and add carried digits.',
+          worked: `${a} × ${b} = <strong>${ans.toLocaleString()}</strong>.`
         };
       }
 
-      // -------------------- TOPIC 4: BODMAS --------------------
+      if (subId === 'written_div') {
+        const divisor = bge === 'Second Level' ? randInt(3, 7) : randInt(4, 9);
+        const quotient = bge === 'Fourth Level' ? randInt(125, 468) : randInt(34, 145);
+        const dividend = divisor * quotient;
+        return {
+          prompt: `Calculate: <strong>${dividend.toLocaleString()} ÷ ${divisor}</strong>`,
+          answer: String(quotient),
+          acceptable: [String(quotient)],
+          placeholder: 'Enter quotient',
+          hint: `Use short division ("bus stop" method) dividing by ${divisor}.`,
+          worked: `${dividend.toLocaleString()} ÷ ${divisor} = <strong>${quotient}</strong>.`
+        };
+      }
+
+      // -------------------- TOPIC 3: BODMAS --------------------
       if (subId === 'bodmas_basic') {
         const a = randInt(3, 15);
         const b = randInt(2, 8);
@@ -870,54 +909,214 @@
         };
       }
 
-      // -------------------- TOPIC 5: MULTIPLES, FACTORS & PRIMES --------------------
-      if (subId === 'multiples_lcm') {
-        const pairs = [[4, 6], [6, 8], [5, 12], [6, 9], [8, 12], [9, 12]];
-        const [a, b] = pick(pairs);
-        const ans = lcm(a, b);
+      // -------------------- TOPIC 4: DECIMALS --------------------
+      if (subId === 'dec_place_order') {
+        if (bge === 'Second Level') {
+          const raw = roundTo(randInt(3, 25) + randInt(114, 889) / 100, 2);
+          const ans = roundTo(raw, 1);
+          return {
+            prompt: `Round <strong>${raw.toFixed(2)}</strong> to <strong>1 decimal place</strong>.`,
+            answer: ans.toFixed(1),
+            acceptable: [ans.toFixed(1), String(ans)],
+            placeholder: 'e.g. 4.7',
+            hint: 'Look at the hundredths (2nd) digit after the decimal point.',
+            worked: `${raw.toFixed(2)} rounded to 1 d.p. is <strong>${ans.toFixed(1)}</strong>.`
+          };
+        }
+        const whole = randInt(2, 9);
+        const a = roundTo(whole + randInt(1, 8) / 10, 1);
+        const b = roundTo(whole + randInt(11, 89) / 100, 2);
+        const c = roundTo(whole + randInt(105, 895) / 1000, 3);
+        const list = [a, b, c].sort(() => Math.random() - 0.5);
+        const largest = Math.max(a, b, c);
         return {
-          prompt: `Find the <strong>Lowest Common Multiple (LCM)</strong> of <strong>${a}</strong> and <strong>${b}</strong>.`,
+          prompt: `Which of these decimals is the <strong>largest</strong>? <br><span class="font-mono text-base font-bold text-crimson mt-1 inline-block">${list.join(' ,  ')}</span>`,
+          answer: String(largest),
+          acceptable: [String(largest)],
+          placeholder: 'Enter largest decimal',
+          hint: 'Add trailing zeros so all decimals have 3 decimal places, then compare.',
+          worked: `Comparing tenths, hundredths, and thousandths gives <strong>${largest}</strong> as the largest.`
+        };
+      }
+
+      if (subId === 'dec_add_sub') {
+        const isAdd = Math.random() < 0.5;
+        const a = roundTo(randInt(12, 48) + randInt(15, 85) / 100, 2);
+        const b = roundTo(randInt(3, 11) + randInt(1, 9) / 10, 1);
+        const ans = roundTo(isAdd ? a + b : a - b, 2);
+        return {
+          prompt: `Calculate: <strong>${a.toFixed(2)} ${isAdd ? '+' : '−'} ${b}</strong>`,
+          answer: ans.toFixed(2),
+          acceptable: [ans.toFixed(2), String(ans)],
+          placeholder: 'e.g. 18.45',
+          hint: 'Line up the decimal points vertically and write a placeholder zero if needed.',
+          worked: `${a.toFixed(2)} ${isAdd ? '+' : '−'} ${b.toFixed(2)} = <strong>${ans.toFixed(2)}</strong>.`
+        };
+      }
+
+      if (subId === 'dec_mult_div') {
+        const isMult = Math.random() < 0.6;
+        if (isMult) {
+          const a = roundTo(randInt(2, 9) + randInt(12, 85) / 100, 2);
+          const mult = randInt(3, 8);
+          const ans = roundTo(a * mult, 2);
+          return {
+            prompt: `Calculate: <strong>${a.toFixed(2)} × ${mult}</strong>`,
+            answer: ans.toFixed(2),
+            acceptable: [ans.toFixed(2), String(ans)],
+            placeholder: 'e.g. 14.56',
+            hint: 'Keep the decimal point directly below the decimal point in the question.',
+            worked: `${a.toFixed(2)} × ${mult} = <strong>${ans.toFixed(2)}</strong>.`
+          };
+        } else {
+          const div = randInt(3, 7);
+          const quot = roundTo(randInt(2, 9) + randInt(12, 88) / 100, 2);
+          const start = roundTo(quot * div, 2);
+          return {
+            prompt: `Calculate: <strong>${start.toFixed(2)} ÷ ${div}</strong>`,
+            answer: quot.toFixed(2),
+            acceptable: [quot.toFixed(2), String(quot)],
+            placeholder: 'e.g. 3.45',
+            hint: 'Place the decimal point in your answer directly above the decimal point inside the bus stop.',
+            worked: `${start.toFixed(2)} ÷ ${div} = <strong>${quot.toFixed(2)}</strong>.`
+          };
+        }
+      }
+
+      if (subId === 'dec_powers_10') {
+        const a = roundTo(randInt(1, 14) + randInt(12, 89) / 100, 2);
+        const pow = pick([10, 100]);
+        const multDigit = bge === 'Second Level' ? 1 : pick([1, 2, 3, 4]);
+        const factor = pow * multDigit;
+        const ans = roundTo(a * factor, 2);
+        return {
+          prompt: `Calculate: <strong>${a} × ${factor}</strong>`,
           answer: String(ans),
-          acceptable: [String(ans)],
-          placeholder: 'Enter LCM',
-          hint: `List the times tables of ${a} and ${b} until you find the first number in both lists.`,
-          worked: `Multiples of ${a}: ${a}, ${a*2}, ${a*3}... Multiples of ${b}: ${b}, ${b*2}... Lowest common multiple = <strong>${ans}</strong>.`
+          acceptable: [String(ans), ans.toFixed(2)],
+          placeholder: 'Enter answer',
+          hint: multDigit > 1 ? `Multiply ${a} by ${multDigit} first, then shift the digits ${Math.log10(pow)} place(s) left.` : `Move the digits ${Math.log10(pow)} place(s) to the left.`,
+          worked: `${a} × ${factor} = <strong>${ans}</strong>.`
         };
       }
 
-      if (subId === 'factors_hcf') {
-        const pairs = [[12, 18], [16, 24], [18, 27], [20, 30], [24, 36], [14, 21]];
-        const [a, b] = pick(pairs);
-        const ans = gcd(a, b);
+      // -------------------- TOPIC 5: ANGLES --------------------
+      if (subId === 'angles_types_est') {
+        const types = [
+          { deg: randInt(25, 82), name: 'acute', desc: 'less than 90°' },
+          { deg: randInt(98, 172), name: 'obtuse', desc: 'between 90° and 180°' },
+          { deg: randInt(195, 340), name: 'reflex', desc: 'between 180° and 360°' }
+        ];
+        const chosen = pick(types);
         return {
-          prompt: `Find the <strong>Highest Common Factor (HCF)</strong> of <strong>${a}</strong> and <strong>${b}</strong>.`,
-          answer: String(ans),
-          acceptable: [String(ans)],
-          placeholder: 'Enter HCF',
-          hint: `Find the largest whole number that divides into both ${a} and ${b} with no remainder.`,
-          worked: `The largest number dividing evenly into both ${a} and ${b} is <strong>${ans}</strong>.`
+          prompt: `What type of angle measures <strong>${chosen.deg}°</strong>? (acute, right, obtuse, straight, or reflex)`,
+          answer: chosen.name,
+          acceptable: [chosen.name, `${chosen.name} angle`],
+          placeholder: 'e.g. acute',
+          hint: 'Acute < 90°, Right = 90°, Obtuse is 90°–180°, Reflex > 180°.',
+          worked: `Since ${chosen.deg}° is ${chosen.desc}, it is an <strong>${chosen.name}</strong> angle.`
         };
       }
 
-      if (subId === 'primes_decomp') {
-        const primes = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43];
-        const composites = [12, 15, 18, 21, 25, 27, 33, 35, 39, 45];
-        const p = pick(primes);
-        const c1 = pick(composites);
-        let c2 = pick(composites);
-        while (c2 === c1) c2 = pick(composites);
-        const list = [p, c1, c2].sort(() => Math.random() - 0.5);
+      if (subId === 'angles_line_point') {
+        const onLine = Math.random() < 0.6;
+        if (onLine) {
+          const a = randInt(35, 145);
+          const ans = 180 - a;
+          return {
+            prompt: `Two angles lie on a straight line. One angle measures <strong>${a}°</strong>. Calculate the missing angle.`,
+            answer: `${ans}°`,
+            acceptable: [`${ans}°`, String(ans)],
+            placeholder: 'e.g. 115',
+            hint: 'Angles on a straight line add up to 180°.',
+            worked: `180° − ${a}° = <strong>${ans}°</strong>.`
+          };
+        } else {
+          const a = randInt(95, 160);
+          const b = randInt(80, 140);
+          const ans = 360 - (a + b);
+          return {
+            prompt: `Three angles meet at a point. Two of the angles measure <strong>${a}°</strong> and <strong>${b}°</strong>. Calculate the third angle.`,
+            answer: `${ans}°`,
+            acceptable: [`${ans}°`, String(ans)],
+            placeholder: 'e.g. 110',
+            hint: 'Angles around a full turn (point) add up to 360°.',
+            worked: `360° − (${a}° + ${b}°) = 360° − ${a + b}° = <strong>${ans}°</strong>.`
+          };
+        }
+      }
+
+      if (subId === 'angles_triangles_vert') {
+        const a1 = randInt(35, 85);
+        const a2 = randInt(30, 75);
+        const a3 = 180 - (a1 + a2);
         return {
-          prompt: `Which of these numbers is a <strong>prime number</strong>? <br><span class="font-mono text-base font-bold text-crimson mt-1 inline-block">${list.join(' ,  ')}</span>`,
-          answer: String(p),
-          acceptable: [String(p)],
-          placeholder: 'Enter prime number',
-          hint: 'A prime number has exactly two factors: 1 and itself.',
-          worked: `<strong>${p}</strong> has only two factors (1 and ${p}), so it is prime.`
+          prompt: `Two angles inside a triangle measure <strong>${a1}°</strong> and <strong>${a2}°</strong>. Calculate the size of the third angle.`,
+          answer: `${a3}°`,
+          acceptable: [`${a3}°`, String(a3)],
+          placeholder: 'e.g. 65',
+          hint: 'Angles inside any triangle always add up to 180°.',
+          worked: `180° − (${a1}° + ${a2}°) = 180° − ${a1 + a2}° = <strong>${a3}°</strong>.`
         };
       }
 
-      // -------------------- TOPIC 6: FRACTIONS & PERCENTAGES --------------------
+      // -------------------- TOPIC 6: COORDINATES & SYMMETRY --------------------
+      if (subId === 'coord_read_plot') {
+        const x = bge === 'Second Level' ? randInt(1, 5) : pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+        const y = bge === 'Second Level' ? randInt(1, 5) : pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+        const svg = buildCoordinateSVG([{ x, y, label: 'P' }]);
+        return {
+          prompt: `Write down the coordinates of point <strong>P</strong> shown on the grid:<br>${svg}`,
+          answer: `(${x}, ${y})`,
+          acceptable: [`(${x}, ${y})`, `(${x},${y})`, `${x}, ${y}`, `${x},${y}`],
+          placeholder: 'e.g. (3, -2)',
+          hint: 'Along the corridor (x-axis) first, then up or down the stairs (y-axis).',
+          worked: `Starting at the origin (0, 0), P is at x = ${x} and y = ${y}, giving <strong>(${x}, ${y})</strong>.`
+        };
+      }
+
+      if (subId === 'coord_midpoint_shape') {
+        const x1 = randInt(-4, 0);
+        const y1 = randInt(-3, 2);
+        const dx = pick([2, 4, 6]);
+        const dy = pick([2, 4]);
+        const x2 = x1 + dx;
+        const y2 = y1 + dy;
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        return {
+          prompt: `Find the coordinates of the <strong>midpoint</strong> of the line joining <strong>A(${x1}, ${y1})</strong> and <strong>B(${x2}, ${y2})</strong>.`,
+          answer: `(${mx}, ${my})`,
+          acceptable: [`(${mx}, ${my})`, `(${mx},${my})`, `${mx}, ${my}`, `${mx},${my}`],
+          placeholder: 'e.g. (1, 2)',
+          hint: 'Find the average of the x-coordinates and the average of the y-coordinates.',
+          worked: `Midpoint = ((${x1} + ${x2}) ÷ 2, (${y1} + ${y2}) ÷ 2) = <strong>(${mx}, ${my})</strong>.`
+        };
+      }
+
+      if (subId === 'symmetry_lines_rot') {
+        const shapes = [
+          { name: 'an equilateral triangle', lines: 3, rot: 3 },
+          { name: 'a square', lines: 4, rot: 4 },
+          { name: 'a rectangle (not a square)', lines: 2, rot: 2 },
+          { name: 'a regular pentagon', lines: 5, rot: 5 },
+          { name: 'a regular hexagon', lines: 6, rot: 6 },
+          { name: 'an isosceles triangle', lines: 1, rot: 1 }
+        ];
+        const s = pick(shapes);
+        const askLines = Math.random() < 0.5;
+        return {
+          prompt: askLines
+            ? `How many <strong>lines of symmetry</strong> does <strong>${s.name}</strong> have?`
+            : `What is the <strong>order of rotational symmetry</strong> of <strong>${s.name}</strong>?`,
+          answer: String(askLines ? s.lines : s.rot),
+          acceptable: [String(askLines ? s.lines : s.rot)],
+          placeholder: 'Enter number',
+          hint: askLines ? 'Count how many ways you can fold the shape in half so both sides match.' : 'Count how many times the shape fits onto itself during a 360° turn.',
+          worked: `${s.name.charAt(0).toUpperCase() + s.name.slice(1)} has <strong>${askLines ? s.lines : s.rot}</strong>.`
+        };
+      }
+
+      // -------------------- TOPIC 9: FRACTIONS & PERCENTAGES --------------------
       if (subId === 'frac_simplify_equiv') {
         const baseNum = pick([1, 2, 3, 4, 5]);
         const baseDen = pick([3, 4, 5, 6, 7, 8].filter(d => d > baseNum && gcd(baseNum, d) === 1));
@@ -986,7 +1185,109 @@
         };
       }
 
-      // -------------------- TOPIC 7: ALGEBRA --------------------
+      // -------------------- TOPIC 7: NEGATIVE NUMBERS --------------------
+      if (subId === 'neg_order_temp') {
+        const start = randInt(-9, -2);
+        const rise = randInt(5, 14);
+        const end = start + rise;
+        return {
+          prompt: `At midnight in Inverness the temperature was <strong>${start}°C</strong>. By midday it had risen by <strong>${rise}°C</strong>. What was the temperature at midday?`,
+          answer: String(end),
+          acceptable: [String(end), `${end}°C`, `${end}C`, `+${end}`],
+          placeholder: 'e.g. 4',
+          hint: 'Count up from ' + start + ' through 0 on a vertical thermometer.',
+          worked: `${start} + ${rise} = <strong>${end}°C</strong>.`
+        };
+      }
+
+      if (subId === 'neg_add_sub') {
+        const a = randInt(-12, 8);
+        const b = randInt(4, 15);
+        if (bge === 'Fourth Level') {
+          const c = -randInt(3, 11);
+          const ans = a - c;
+          return {
+            prompt: `Calculate: <strong>${a} − (${c})</strong>`,
+            answer: String(ans),
+            acceptable: [String(ans)],
+            placeholder: 'Enter integer',
+            hint: 'Subtracting a negative number is the same as adding a positive number.',
+            worked: `${a} − (${c}) = ${a} + ${Math.abs(c)} = <strong>${ans}</strong>.`
+          };
+        }
+        const ans = a - b;
+        return {
+          prompt: `Calculate: <strong>${a} − ${b}</strong>`,
+          answer: String(ans),
+          acceptable: [String(ans)],
+          placeholder: 'e.g. -7',
+          hint: 'Start at ' + a + ' on the number line and move ' + b + ' steps to the left.',
+          worked: `${a} − ${b} = <strong>${ans}</strong>.`
+        };
+      }
+
+      if (subId === 'neg_mult_div') {
+        const a = -randInt(3, 9);
+        const b = bge === 'Fourth Level' ? -randInt(3, 8) : randInt(3, 8);
+        const ans = a * b;
+        return {
+          prompt: `Calculate: <strong>(${a}) × (${b})</strong>`,
+          answer: String(ans),
+          acceptable: [String(ans)],
+          placeholder: 'Enter integer',
+          hint: 'Different signs give a negative answer; same signs give a positive answer.',
+          worked: `(${a}) × (${b}) = <strong>${ans}</strong>.`
+        };
+      }
+
+      // -------------------- TOPIC 8: MULTIPLES, FACTORS & PRIMES --------------------
+      if (subId === 'multiples_lcm') {
+        const pairs = [[4, 6], [6, 8], [5, 12], [6, 9], [8, 12], [9, 12]];
+        const [a, b] = pick(pairs);
+        const ans = lcm(a, b);
+        return {
+          prompt: `Find the <strong>Lowest Common Multiple (LCM)</strong> of <strong>${a}</strong> and <strong>${b}</strong>.`,
+          answer: String(ans),
+          acceptable: [String(ans)],
+          placeholder: 'Enter LCM',
+          hint: `List the times tables of ${a} and ${b} until you find the first number in both lists.`,
+          worked: `Multiples of ${a}: ${a}, ${a*2}, ${a*3}... Multiples of ${b}: ${b}, ${b*2}... Lowest common multiple = <strong>${ans}</strong>.`
+        };
+      }
+
+      if (subId === 'factors_hcf') {
+        const pairs = [[12, 18], [16, 24], [18, 27], [20, 30], [24, 36], [14, 21]];
+        const [a, b] = pick(pairs);
+        const ans = gcd(a, b);
+        return {
+          prompt: `Find the <strong>Highest Common Factor (HCF)</strong> of <strong>${a}</strong> and <strong>${b}</strong>.`,
+          answer: String(ans),
+          acceptable: [String(ans)],
+          placeholder: 'Enter HCF',
+          hint: `Find the largest whole number that divides into both ${a} and ${b} with no remainder.`,
+          worked: `The largest number dividing evenly into both ${a} and ${b} is <strong>${ans}</strong>.`
+        };
+      }
+
+      if (subId === 'primes_decomp') {
+        const primes = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43];
+        const composites = [12, 15, 18, 21, 25, 27, 33, 35, 39, 45];
+        const p = pick(primes);
+        const c1 = pick(composites);
+        let c2 = pick(composites);
+        while (c2 === c1) c2 = pick(composites);
+        const list = [p, c1, c2].sort(() => Math.random() - 0.5);
+        return {
+          prompt: `Which of these numbers is a <strong>prime number</strong>? <br><span class="font-mono text-base font-bold text-crimson mt-1 inline-block">${list.join(' ,  ')}</span>`,
+          answer: String(p),
+          acceptable: [String(p)],
+          placeholder: 'Enter prime number',
+          hint: 'A prime number has exactly two factors: 1 and itself.',
+          worked: `<strong>${p}</strong> has only two factors (1 and ${p}), so it is prime.`
+        };
+      }
+
+      // -------------------- TOPIC 10: ALGEBRA --------------------
       if (subId === 'alg_collect_terms') {
         const a = randInt(2, 8);
         const b = randInt(2, 7);
@@ -1072,51 +1373,134 @@
         }
       }
 
-      // -------------------- TOPIC 8: COORDINATES & ANGLES --------------------
-      if (subId === 'coord_read_plot') {
-        const x = bge === 'Second Level' ? randInt(1, 5) : pick([-4, -3, -2, -1, 1, 2, 3, 4]);
-        const y = bge === 'Second Level' ? randInt(1, 5) : pick([-4, -3, -2, -1, 1, 2, 3, 4]);
-        const svg = buildCoordinateSVG([{ x, y, label: 'P' }]);
+      // -------------------- TOPIC 11: PERIMETER, AREA & VOLUME --------------------
+      if (subId === 'meas_units_perim') {
+        const l = randInt(6, 15);
+        const w = randInt(3, 10);
+        const perim = 2 * (l + w);
         return {
-          prompt: `Write down the coordinates of point <strong>P</strong> shown on the grid:<br>${svg}`,
-          answer: `(${x}, ${y})`,
-          acceptable: [`(${x}, ${y})`, `(${x},${y})`, `${x}, ${y}`, `${x},${y}`],
-          placeholder: 'e.g. (3, -2)',
-          hint: 'Along the corridor (x-axis) first, then up or down the stairs (y-axis).',
-          worked: `Starting at the origin (0, 0), P is at x = ${x} and y = ${y}, giving <strong>(${x}, ${y})</strong>.`
+          prompt: `Calculate the <strong>perimeter</strong> of a rectangle measuring <strong>${l} cm</strong> by <strong>${w} cm</strong>.`,
+          answer: `${perim} cm`,
+          acceptable: [`${perim} cm`, `${perim}cm`, String(perim)],
+          placeholder: 'e.g. 28 cm',
+          hint: 'Add all four sides together: P = l + w + l + w.',
+          worked: `Perimeter = ${l} + ${w} + ${l} + ${w} = <strong>${perim} cm</strong>.`
         };
       }
 
-      if (subId === 'coord_midpoint_shape') {
-        const x1 = randInt(-4, 0) * 1;
-        const y1 = randInt(-3, 2);
-        const dx = pick([2, 4, 6]);
-        const dy = pick([2, 4]);
-        const x2 = x1 + dx;
-        const y2 = y1 + dy;
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
+      if (subId === 'meas_area_rect_tri') {
+        const isTri = bge !== 'Second Level' && Math.random() < 0.5;
+        if (isTri) {
+          const base = randInt(4, 14);
+          const height = pick([4, 6, 8, 10, 12]);
+          const area = (base * height) / 2;
+          return {
+            prompt: `Calculate the <strong>area</strong> of a triangle with base <strong>${base} cm</strong> and vertical height <strong>${height} cm</strong>.`,
+            answer: `${area} cm²`,
+            acceptable: [`${area} cm²`, `${area}cm²`, `${area} cm2`, String(area)],
+            placeholder: 'e.g. 24',
+            hint: 'Use A = ½ × base × height.',
+            worked: `Area = ½ × ${base} × ${height} = <strong>${area} cm²</strong>.`
+          };
+        }
+        const l = randInt(5, 14);
+        const b = randInt(3, 11);
+        const area = l * b;
         return {
-          prompt: `Find the coordinates of the <strong>midpoint</strong> of the line joining <strong>A(${x1}, ${y1})</strong> and <strong>B(${x2}, ${y2})</strong>.`,
-          answer: `(${mx}, ${my})`,
-          acceptable: [`(${mx}, ${my})`, `(${mx},${my})`, `${mx}, ${my}`, `${mx},${my}`],
-          placeholder: 'e.g. (1, 2)',
-          hint: 'Find the average of the x-coordinates and the average of the y-coordinates.',
-          worked: `Midpoint = ((${x1} + ${x2}) ÷ 2, (${y1} + ${y2}) ÷ 2) = <strong>(${mx}, ${my})</strong>.`
+          prompt: `Calculate the <strong>area</strong> of a rectangle with length <strong>${l} cm</strong> and breadth <strong>${b} cm</strong>.`,
+          answer: `${area} cm²`,
+          acceptable: [`${area} cm²`, `${area}cm²`, `${area} cm2`, String(area)],
+          placeholder: 'e.g. 45',
+          hint: 'Use A = length × breadth.',
+          worked: `Area = ${l} × ${b} = <strong>${area} cm²</strong>.`
         };
       }
 
-      // Default / Angles
-      const a1 = randInt(35, 85);
-      const a2 = randInt(30, 75);
-      const a3 = 180 - (a1 + a2);
+      if (subId === 'meas_vol_cuboid') {
+        const l = randInt(3, 8);
+        const b = randInt(2, 6);
+        const h = randInt(2, 5);
+        const vol = l * b * h;
+        return {
+          prompt: `Calculate the <strong>volume</strong> of a cuboid measuring <strong>${l} cm</strong> by <strong>${b} cm</strong> by <strong>${h} cm</strong>.`,
+          answer: `${vol} cm³`,
+          acceptable: [`${vol} cm³`, `${vol}cm³`, `${vol} cm3`, String(vol)],
+          placeholder: 'e.g. 60',
+          hint: 'Use V = length × breadth × height.',
+          worked: `Volume = ${l} × ${b} × ${h} = <strong>${vol} cm³</strong>.`
+        };
+      }
+
+      // -------------------- TOPIC 12: TIME & SPEED, DISTANCE, TIME --------------------
+      if (subId === 'time_12_24_intervals') {
+        const hr = randInt(1, 11);
+        const min = pick(['15', '25', '40', '50']);
+        const h24 = String(hr + 12).padStart(2, '0');
+        return {
+          prompt: `Convert <strong>${hr}:${min} pm</strong> into <strong>24-hour clock</strong> format.`,
+          answer: `${h24}:${min}`,
+          acceptable: [`${h24}:${min}`, `${h24}${min}`],
+          placeholder: 'e.g. 15:40',
+          hint: 'Add 12 to the hours for pm times after 12:59 pm.',
+          worked: `${hr} + 12 = ${h24}, so ${hr}:${min} pm is <strong>${h24}:${min}</strong>.`
+        };
+      }
+
+      if (subId === 'time_sdt_calc') {
+        const speed = pick([30, 40, 50, 60]);
+        const time = pick([2, 3, 4]);
+        const dist = speed * time;
+        return {
+          prompt: `A train travels at an average speed of <strong>${speed} mph</strong> for <strong>${time} hours</strong>. Calculate the distance travelled.`,
+          answer: `${dist} miles`,
+          acceptable: [`${dist} miles`, `${dist}miles`, String(dist)],
+          placeholder: 'e.g. 150',
+          hint: 'Distance = Speed × Time.',
+          worked: `Distance = ${speed} × ${time} = <strong>${dist} miles</strong>.`
+        };
+      }
+
+      // -------------------- TOPIC 13: STATISTICS, RATIO & PROBABILITY --------------------
+      if (subId === 'stat_averages_range') {
+        const nums = [randInt(3, 8), randInt(4, 9), randInt(5, 10), randInt(6, 12)];
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const rem = sum % 4;
+        if (rem !== 0) nums[3] += (4 - rem);
+        const finalSum = nums.reduce((a, b) => a + b, 0);
+        const mean = finalSum / 4;
+        return {
+          prompt: `Calculate the <strong>mean</strong> of the numbers: <strong>${nums.join(', ')}</strong>`,
+          answer: String(mean),
+          acceptable: [String(mean)],
+          placeholder: 'Enter mean',
+          hint: 'Add all the numbers together, then divide by how many numbers there are (4).',
+          worked: `Total = ${finalSum}. Mean = ${finalSum} ÷ 4 = <strong>${mean}</strong>.`
+        };
+      }
+
+      if (subId === 'ratio_simplify_share') {
+        const a = pick([2, 3, 4, 5]);
+        const b = pick([3, 5, 7].filter(n => n !== a));
+        const mult = randInt(2, 6);
+        return {
+          prompt: `Write the ratio <strong>${a * mult} : ${b * mult}</strong> in its simplest form.`,
+          answer: `${a}:${b}`,
+          acceptable: [`${a}:${b}`, `${a} : ${b}`],
+          placeholder: 'e.g. 2:3',
+          hint: `Divide both sides of the ratio by ${mult}.`,
+          worked: `Dividing both parts by ${mult} gives <strong>${a} : ${b}</strong>.`
+        };
+      }
+
+      const totalBalls = pick([8, 10, 12]);
+      const redBalls = pick([1, 3, 5]);
       return {
-        prompt: `Two angles inside a triangle measure <strong>${a1}°</strong> and <strong>${a2}°</strong>. Calculate the size of the third angle.`,
-        answer: `${a3}°`,
-        acceptable: [`${a3}°`, String(a3)],
-        placeholder: 'e.g. 65',
-        hint: 'Angles inside any triangle always add up to 180°.',
-        worked: `180° − (${a1}° + ${a2}°) = 180° − ${a1 + a2}° = <strong>${a3}°</strong>.`
+        prompt: `A bag contains <strong>${redBalls} red</strong> counters and <strong>${totalBalls - redBalls} blue</strong> counters. What is the probability of picking a <strong>red</strong> counter at random? (Write as a fraction)`,
+        answer: `${redBalls}/${totalBalls}`,
+        acceptable: [`${redBalls}/${totalBalls}`],
+        placeholder: 'e.g. 3/10',
+        hint: 'Probability = (Number of red counters) ÷ (Total number of counters).',
+        worked: `There are ${redBalls} red out of ${totalBalls} total counters, so P(red) = <strong>${redBalls}/${totalBalls}</strong>.`
       };
     }
 
@@ -1174,11 +1558,79 @@
     }
 
     // =========================================================================
-    // 6. SIDEBAR & FILTER NAVIGATION
+    // 6. SIDEBAR, TOPIC VISIBILITY MANAGER & FILTER NAVIGATION
     // =========================================================================
+    function toggleTopicManager() {
+      const drawer = document.getElementById('topicVisibilityDrawer');
+      drawer.classList.toggle('hidden');
+      renderTopicVisibilityCheckboxes();
+    }
+
+    function renderTopicVisibilityCheckboxes() {
+      const box = document.getElementById('topicVisibilityCheckboxes');
+      if (!box) return;
+      box.innerHTML = CURRICULUM.map(t => {
+        const checked = state.visibleTopics.includes(t.id);
+        return `
+          <label class="flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer border border-transparent hover:border-slate-200">
+            <span class="flex items-center gap-1.5 truncate text-slate-700 font-medium">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSingleTopicVisibility('${t.id}')" class="rounded text-crimson focus:ring-crimson">
+              <span class="truncate">${t.icon} ${t.name}</span>
+            </span>
+            ${t.coveredSoFar ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">Covered</span>' : ''}
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleSingleTopicVisibility(topicId) {
+      const idx = state.visibleTopics.indexOf(topicId);
+      if (idx > -1) {
+        if (state.visibleTopics.length === 1) return;
+        state.visibleTopics.splice(idx, 1);
+      } else {
+        state.visibleTopics.push(topicId);
+      }
+      saveVisibleTopics();
+      if (state.selectedTopic !== 'ALL' && !state.visibleTopics.includes(state.selectedTopic)) {
+        state.selectedTopic = 'ALL';
+        state.selectedSubtopic = 'ALL';
+      }
+      renderSidebar();
+      renderTopicVisibilityCheckboxes();
+      updateHeaderBreadcrumbs();
+      if (state.mode === 'practice') generateFreshSet();
+      if (state.mode === 'checklist') renderChecklistView();
+    }
+
+    function applyTopicPreset(preset) {
+      if (preset === 'COVERED') {
+        state.visibleTopics = CURRICULUM.filter(t => t.coveredSoFar).map(t => t.id);
+      } else {
+        state.visibleTopics = CURRICULUM.map(t => t.id);
+      }
+      saveVisibleTopics();
+      if (state.selectedTopic !== 'ALL' && !state.visibleTopics.includes(state.selectedTopic)) {
+        state.selectedTopic = 'ALL';
+        state.selectedSubtopic = 'ALL';
+      }
+      renderSidebar();
+      renderTopicVisibilityCheckboxes();
+      updateHeaderBreadcrumbs();
+      if (state.mode === 'practice') generateFreshSet();
+      if (state.mode === 'checklist') renderChecklistView();
+    }
+
     function renderSidebar() {
+      const activeList = getActiveTopics();
+      const pill = document.getElementById('visibleTopicsCountPill');
+      if (pill) pill.textContent = `${activeList.length}/${CURRICULUM.length}`;
+
+      const allLabel = document.getElementById('allTopicsBtnLabel');
+      if (allLabel) allLabel.textContent = `📚 All ${activeList.length} Active Topics`;
+
       const tree = document.getElementById('topicTree');
-      tree.innerHTML = CURRICULUM.map(topic => {
+      tree.innerHTML = activeList.map(topic => {
         const isTopicActive = state.selectedTopic === topic.id;
         const subHtml = topic.subtopics.map(sub => {
           const isSubActive = isTopicActive && state.selectedSubtopic === sub.id;
@@ -1222,6 +1674,11 @@
       updateHeaderBreadcrumbs();
       closeMobileSidebar();
 
+      if (state.mode === 'checklist') {
+        switchMode('practice');
+        return;
+      }
+
       if (state.mode === 'practice') {
         generateFreshSet();
       } else if (state.mode === 'drill') {
@@ -1252,8 +1709,9 @@
     function updateHeaderBreadcrumbs() {
       const tObj = CURRICULUM.find(t => t.id === state.selectedTopic);
       const sObj = tObj ? tObj.subtopics.find(s => s.id === state.selectedSubtopic) : null;
+      const activeCount = getActiveTopics().length;
 
-      const tLabel = tObj ? tObj.name : 'All 8 S1 Block Topics';
+      const tLabel = tObj ? tObj.name : `All ${activeCount} Active S1 Topics`;
       const sLabel = sObj ? sObj.name : 'All Subtopics';
       const bLabel = state.selectedBge === 'ALL' ? 'All BGE Levels' : state.selectedBge;
 
@@ -1448,9 +1906,9 @@
     function startNewBlockTest() {
       state.testQuestions = [];
       document.getElementById('testResultBanner').classList.add('hidden');
-      // 20 questions (2 marks each = 40 marks), cycling cleanly across all 8 topics
+      const activeList = getActiveTopics();
       for (let i = 0; i < 20; i++) {
-        const topic = CURRICULUM[i % CURRICULUM.length];
+        const topic = activeList[i % activeList.length];
         const bge = i < 6 ? 'Second Level' : (i < 16 ? 'Third Level' : 'Fourth Level');
         state.testQuestions.push(generateQuestion(topic.id, 'ALL', bge));
       }
@@ -1516,24 +1974,129 @@
     }
 
     // =========================================================================
-    // 10. VIEW SWITCHING & MOBILE SIDEBAR
+    // 10. MODE 4: PUPIL SELF-ASSESSMENT CHECKLIST
+    // =========================================================================
+    function setSubtopicConfidence(subtopicId, level) {
+      if (state.checklist[subtopicId] === level) {
+        delete state.checklist[subtopicId];
+      } else {
+        state.checklist[subtopicId] = level;
+      }
+      saveChecklist();
+      renderChecklistView();
+    }
+
+    function practiceFromChecklist(topicId, subtopicId) {
+      if (!state.visibleTopics.includes(topicId)) {
+        state.visibleTopics.push(topicId);
+        saveVisibleTopics();
+      }
+      state.selectedTopic = topicId;
+      state.selectedSubtopic = subtopicId;
+      renderSidebar();
+      updateHeaderBreadcrumbs();
+      switchMode('practice');
+      generateFreshSet();
+    }
+
+    function updateChecklistSummaryCounters() {
+      const onlyActive = document.getElementById('checklistFilterHiddenToggle')?.checked ?? true;
+      const list = onlyActive ? getActiveTopics() : CURRICULUM;
+      let confident = 0, developing = 0, practice = 0, unrated = 0;
+
+      list.forEach(t => {
+        t.subtopics.forEach(s => {
+          const r = state.checklist[s.id];
+          if (r === 'confident') confident++;
+          else if (r === 'developing') developing++;
+          else if (r === 'practice') practice++;
+          else unrated++;
+        });
+      });
+
+      const totalRated = Object.keys(state.checklist).length;
+      const badge = document.getElementById('checklistBadgeCount');
+      if (badge) badge.textContent = totalRated;
+
+      if (document.getElementById('count-confident')) {
+        document.getElementById('count-confident').textContent = confident;
+        document.getElementById('count-developing').textContent = developing;
+        document.getElementById('count-practice').textContent = practice;
+        document.getElementById('count-unrated').textContent = unrated;
+      }
+    }
+
+    function renderChecklistView() {
+      updateChecklistSummaryCounters();
+      const onlyActive = document.getElementById('checklistFilterHiddenToggle')?.checked ?? true;
+      const list = onlyActive ? getActiveTopics() : CURRICULUM;
+      const container = document.getElementById('checklistTopicsContainer');
+
+      container.innerHTML = list.map(topic => {
+        const rows = topic.subtopics.map(sub => {
+          const rating = state.checklist[sub.id] || '';
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3 px-4 border-t border-slate-100 hover:bg-slate-50/70 transition">
+              <div class="font-medium text-sm text-slate-800">${sub.name}</div>
+              <div class="flex flex-wrap items-center gap-1.5 no-print">
+                <button onclick="setSubtopicConfidence('${sub.id}', 'confident')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${rating === 'confident' ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400'}">
+                  🟢 Confident
+                </button>
+                <button onclick="setSubtopicConfidence('${sub.id}', 'developing')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${rating === 'developing' ? 'bg-amber-500 text-white border-amber-500 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-amber-400'}">
+                  🟡 Getting There
+                </button>
+                <button onclick="setSubtopicConfidence('${sub.id}', 'practice')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${rating === 'practice' ? 'bg-crimson text-white border-crimson shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-crimson'}">
+                  🔴 Need More Practice
+                </button>
+                <button onclick="practiceFromChecklist('${topic.id}', '${sub.id}')"
+                  class="ml-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-gold/40 hover:bg-gold text-crimson-dark transition" title="Generate practice questions for this skill">
+                  Practise →
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break">
+            <div class="px-4 py-3 bg-slate-50 flex items-center justify-between">
+              <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900">
+                <span>${topic.icon}</span>
+                <span>${topic.name}</span>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${topic.coveredSoFar ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                ${topic.coveredSoFar ? 'Covered So Far' : 'Later in S1'}
+              </span>
+            </div>
+            <div>${rows}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 11. VIEW SWITCHING & MOBILE SIDEBAR
     // =========================================================================
     function switchMode(mode) {
       state.mode = mode;
-      ['practice', 'drill', 'test'].forEach(m => {
+      ['practice', 'drill', 'test', 'checklist'].forEach(m => {
         const view = document.getElementById(`view-${m}`);
         const tab = document.getElementById(`tab-${m}`);
         if (m === mode) {
           view.classList.remove('hidden');
-          tab.className = 'px-3 py-1.5 rounded-lg bg-gold text-crimson-dark font-bold shadow transition';
+          tab.className = 'px-3 py-1.5 rounded-lg bg-gold text-crimson-dark font-bold shadow transition flex items-center gap-1.5';
         } else {
           view.classList.add('hidden');
-          tab.className = 'px-3 py-1.5 rounded-lg text-white/90 hover:text-white transition';
+          tab.className = 'px-3 py-1.5 rounded-lg text-white/90 hover:text-white transition flex items-center gap-1.5';
         }
       });
 
       if (mode === 'drill' && !state.drillQuestion) loadNextDrillQuestion();
       if (mode === 'test' && state.testQuestions.length === 0) startNewBlockTest();
+      if (mode === 'checklist') renderChecklistView();
     }
 
     function closeMobileSidebar() {
@@ -1549,11 +2112,12 @@
     document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
 
     // =========================================================================
-    // 11. INITIALISE ON LOAD
+    // 12. INITIALISE ON LOAD
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       renderSidebar();
       updateHeaderBreadcrumbs();
+      updateChecklistSummaryCounters();
       generateFreshSet();
     });
   </script>
