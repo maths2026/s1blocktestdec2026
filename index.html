@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S1 Mathematics Self-Study Question Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#122542',
+              light: '#2A4E82',
+              50: '#F0F4F8'
+            },
+            teal: {
+              DEFAULT: '#008080',
+              dark: '#006666',
+              light: '#E6FFFA'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      .print-break { page-break-inside: avoid; }
+    }
+    .chimney-grid {
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.35;
+      letter-spacing: 0.12em;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  
+    .app-footer {
+      text-align: center;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #5A5A5A;
+      background: #F8FAFC;
+      border-top: 1px solid #CBD5E1;
+      margin-top: auto;
+    }
+
+/* Ensures the footer repeats at the bottom of every printed page */
+    @media print {
+      .app-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid #CBD5E1;
+      }
+    }
+
+  </style>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+  
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg bg-navy-light hover:bg-teal transition" aria-label="Open Topics Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-teal flex items-center justify-center font-extrabold text-lg shadow-inner">
+          S1
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">S1 Mathematics Question Bank</h1>
+          <p class="text-xs text-teal-200 font-medium">PHS • CfE BGE Self-Study & Block Test Prep</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Pills -->
+      <div class="flex items-center bg-navy-dark p-1 rounded-xl border border-navy-light text-xs sm:text-sm font-semibold">
+        <button onclick="switchMode('bank')" id="tab-bank" class="px-3 py-1.5 rounded-lg bg-teal text-white shadow transition">
+          Question Bank
+        </button>
+        <button onclick="switchMode('infinite')" id="tab-infinite" class="px-3 py-1.5 rounded-lg text-slate-200 hover:text-white transition">
+          Infinite Drill
+        </button>
+        <button onclick="switchMode('test')" id="tab-test" class="px-3 py-1.5 rounded-lg text-slate-200 hover:text-white transition">
+          Practice Tests (40m)
+        </button>
+      </div>
+
+      <!-- Live Stats Pill -->
+      <div class="hidden md:flex items-center gap-4 bg-navy-dark/80 px-3.5 py-1.5 rounded-xl border border-navy-light text-xs">
+        <div>
+          <span class="text-slate-300">Solved:</span>
+          <span id="statSolved" class="font-bold text-white ml-1">0</span>
+        </div>
+        <div class="h-4 w-px bg-navy-light"></div>
+        <div>
+          <span class="text-slate-300">Accuracy:</span>
+          <span id="statAccuracy" class="font-bold text-teal-300 ml-1">—</span>
+        </div>
+        <div class="h-4 w-px bg-navy-light"></div>
+        <div>
+          <span class="text-slate-300">Streak:</span>
+          <span id="statStreak" class="font-bold text-amber-300 ml-1">0 🔥</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR NAVIGATION (Topics & Subtopics) -->
+    <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-40 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:block transition-transform duration-200 ease-in-out overflow-y-auto shadow-xl lg:shadow-none">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between lg:hidden bg-navy text-white">
+        <span class="font-bold">Curriculum Topics</span>
+        <button id="closeSidebarBtn" class="p-1.5 rounded-lg hover:bg-navy-light">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- BGE Level Filter in Sidebar -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Filter by CfE BGE Level</label>
+        <div class="grid grid-cols-2 gap-1.5 text-xs font-semibold">
+          <button onclick="setBgeFilter('ALL')" data-bge="ALL" class="bge-btn col-span-2 py-1.5 px-2.5 rounded-lg bg-navy text-white text-center transition">
+            All BGE Levels
+          </button>
+          <button onclick="setBgeFilter('Second Level')" data-bge="Second Level" class="bge-btn py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 transition flex items-center justify-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 2nd Level
+          </button>
+          <button onclick="setBgeFilter('Third Level')" data-bge="Third Level" class="bge-btn py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-sky-500 transition flex items-center justify-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span> 3rd Level
+          </button>
+          <button onclick="setBgeFilter('Fourth Level')" data-bge="Fourth Level" class="bge-btn col-span-2 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-amber-500 transition flex items-center justify-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> 4th Level / ★ Extension
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic Tree -->
+      <div class="p-3">
+        <button onclick="selectTopic('ALL', 'ALL')" id="topic-btn-ALL" class="w-full text-left px-3 py-2.5 rounded-xl font-bold text-sm mb-2 flex items-center justify-between bg-navy-50 text-navy border border-navy/20">
+          <span>📚 All 8 Block Test Topics</span>
+          <span id="badge-ALL" class="text-xs bg-navy text-white px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <div id="topicTree" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Reset Progress -->
+      <div class="p-4 border-t border-slate-200 mt-4">
+        <button onclick="confirmResetProgress()" class="w-full py-2 px-3 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+          Reset Study Progress
+        </button>
+      </div>
+    </aside>
+
+    <!-- BACKDROP FOR MOBILE SIDEBAR -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+
+      <!-- ==================== VIEW 1: QUESTION BANK ==================== -->
+      <div id="view-bank" class="space-y-6">
+        <!-- Breadcrumb & Generator Controls -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-teal mb-1">
+                <span id="crumbTopic">All Topics</span>
+                <span>›</span>
+                <span id="crumbSubtopic">All Subtopics</span>
+                <span>›</span>
+                <span id="crumbBge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">All BGE Levels</span>
+              </div>
+              <h2 id="viewTitle" class="text-xl sm:text-2xl font-extrabold text-navy">Complete S1 Revision Database</h2>
+              <p id="viewSubtitle" class="text-sm text-slate-500 mt-0.5">Work through core workbook questions or generate unlimited fresh practice questions.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button onclick="generateBatch(5)" class="px-4 py-2.5 rounded-xl bg-teal hover:bg-teal-dark text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Generate +5 More Questions
+              </button>
+              <button onclick="generateBatch(10)" class="px-3.5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-semibold text-sm shadow-sm transition">
+                +10 Questions
+              </button>
+              <button onclick="window.print()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Print Filtered Worksheet">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Filter & Search Bar -->
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+              <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-btn px-3 py-1.5 rounded-lg bg-navy text-white">All (<span id="countAll">0</span>)</button>
+              <button onclick="setStatusFilter('UNANSWERED')" data-status="UNANSWERED" class="status-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Unanswered (<span id="countUnanswered">0</span>)</button>
+              <button onclick="setStatusFilter('CORRECT')" data-status="CORRECT" class="status-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Mastered ✓ (<span id="countCorrect">0</span>)</button>
+              <button onclick="setStatusFilter('REVIEW')" data-status="REVIEW" class="status-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Needs Review (<span id="countReview">0</span>)</button>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+              <input type="text" id="searchInput" oninput="renderQuestions()" placeholder="Search questions..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-teal" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- KEY REMINDERS & STRATEGIES DRAWER -->
+        <div id="reminderCard" class="bg-navy-50 rounded-2xl border-l-4 border-teal p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between cursor-pointer" onclick="toggleReminderBody()">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-teal text-white flex items-center justify-center font-bold text-sm">💡</span>
+              <h3 id="reminderTitle" class="font-bold text-navy text-base">Key Reminders & PHS Methods</h3>
+            </div>
+            <button class="text-xs font-semibold text-teal hover:underline" id="reminderToggleText">Hide</button>
+          </div>
+          <ul id="reminderList" class="mt-3 space-y-1.5 text-sm text-slate-700 pl-2"></ul>
+        </div>
+
+        <!-- QUESTIONS CONTAINER -->
+        <div id="questionsContainer" class="space-y-4"></div>
+
+        <!-- Bottom Load More Banner -->
+        <div class="bg-gradient-to-r from-navy to-navy-light rounded-2xl p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md no-print">
+          <div>
+            <h4 class="font-bold text-lg">Want even more practice on this topic?</h4>
+            <p class="text-sm text-slate-200">Our procedural engine creates brand-new S1 questions with full worked solutions.</p>
+          </div>
+          <button onclick="generateBatch(5)" class="px-5 py-3 rounded-xl bg-teal hover:bg-teal-dark text-white font-bold text-sm shadow transition whitespace-nowrap">
+            + Generate 5 Fresh Questions
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 2: INFINITE DRILL MODE ==================== -->
+      <div id="view-infinite" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal">Focused Rapid Practice</span>
+              <h2 class="text-2xl font-extrabold text-navy">Infinite Question Drill</h2>
+              <p class="text-sm text-slate-500">Pick any topic & BGE level, solve one question at a time, and build your streak!</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="drillTopicSelect" onchange="nextDrillQuestion()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-navy bg-slate-50 focus:outline-none focus:border-teal"></select>
+              <select id="drillBgeSelect" onchange="nextDrillQuestion()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-navy bg-slate-50 focus:outline-none focus:border-teal">
+                <option value="ALL">All BGE Levels</option>
+                <option value="Second Level">Second Level (Core)</option>
+                <option value="Third Level">Third Level (S1 Standard)</option>
+                <option value="Fourth Level">Fourth Level (★ Extension)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="drillCardContainer" class="mt-6"></div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 3: TIMED PRACTICE BLOCK TESTS ==================== -->
+      <div id="view-test" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal">Exam Simulation • Non-Calculator</span>
+              <h2 class="text-2xl font-extrabold text-navy">40-Mark S1 Practice Block Tests</h2>
+              <p class="text-sm text-slate-500">45 minutes • Covers all 8 topics • Auto-marked with full CfE marking scheme</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="startPracticeTest('A')" class="px-4 py-2 rounded-xl bg-teal hover:bg-teal-dark text-white font-bold text-sm transition">
+                Practice Test A
+              </button>
+              <button onclick="startPracticeTest('B')" class="px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm transition">
+                Practice Test B
+              </button>
+              <button onclick="startPracticeTest('RANDOM')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition">
+                🎲 Generate Random Test
+              </button>
+            </div>
+          </div>
+
+          <!-- Timer & Score Bar -->
+          <div id="testControlBar" class="mt-5 p-4 rounded-xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span id="testBadge" class="px-3 py-1 rounded-lg bg-teal font-bold text-sm">Practice Test A</span>
+              <span class="text-sm text-slate-300">Total: <strong class="text-white">40 Marks</strong></span>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="font-mono text-lg font-bold text-amber-300" id="testTimerDisplay">45:00</div>
+              <button onclick="toggleTestTimer()" id="timerToggleBtn" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold">
+                Pause Timer
+              </button>
+              <button onclick="gradePracticeTest()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow">
+                Submit & Mark Test
+              </button>
+            </div>
+          </div>
+
+          <div id="testResultBanner" class="hidden mt-4 p-5 rounded-2xl bg-emerald-50 border border-emerald-200"></div>
+          <div id="testQuestionsContainer" class="mt-6 space-y-5"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL FOR CONFIRMATIONS / MESSAGES (NO alert/confirm) -->
+  <div id="appModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="modalTitle" class="text-lg font-bold text-navy">Confirm Action</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 mt-2"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Cancel</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// 1. CURRICULUM STRUCTURE (TOPICS, SUBTOPICS, REMINDERS)
+// ============================================================================
+const CURRICULUM = [
+  {
+    id: 't1',
+    title: '1. Whole Numbers & Place Value',
+    shortTitle: '1. Whole Numbers',
+    reminders: [
+      '<strong>Place Value System:</strong> Each column to the left is 10 times larger (Units, Tens, Hundreds, Thousands, Ten Thousands, Hundred Thousands, Millions).',
+      '<strong>Rounding Rule:</strong> Look at the digit immediately to the right of your target column. If it is <strong>0, 1, 2, 3, or 4</strong>, round down (keep digit same). If it is <strong>5, 6, 7, 8, or 9</strong>, round up (add 1). Replace all digits after with zeros.'
+    ],
+    subtopics: [
+      { id: 't1_s1', name: 'Reading & Writing Numbers up to 1,000,000', levels: ['Second Level', 'Third Level'] },
+      { id: 't1_s2', name: 'Identifying Place Value of Digits', levels: ['Second Level', 'Third Level'] },
+      { id: 't1_s3', name: 'Ordering Numbers Ascending', levels: ['Second Level', 'Third Level'] },
+      { id: 't1_s4', name: 'Rounding to 10, 100, 1000, 10,000, 100,000', levels: ['Second Level', 'Third Level'] },
+      { id: 't1_s5', name: 'Place Value Links & Rounding Bounds (★ Extension)', levels: ['Fourth Level'] }
+    ]
+  },
+  {
+    id: 't2',
+    title: '2. Addition & Subtraction (Chimney Sums)',
+    shortTitle: '2. Add & Subtract',
+    reminders: [
+      '<strong>Column Alignment:</strong> Always set out chimney sums neatly from the right-hand side (Units under Units, Tens under Tens, etc.).',
+      '<strong>Carrying & Borrowing:</strong> In addition, write carried digits neatly underneath the next column. In subtraction, if the top digit is smaller than the bottom digit, borrow 1 from the column to the left.'
+    ],
+    subtopics: [
+      { id: 't2_s1', name: 'Chimney Addition & Subtraction up to 1,000,000', levels: ['Second Level', 'Third Level'] },
+      { id: 't2_s2', name: 'Multi-Step Word Problems', levels: ['Third Level'] },
+      { id: 't2_s3', name: 'Missing Digit Chimney Sums (★ Extension)', levels: ['Fourth Level'] }
+    ]
+  },
+  {
+    id: 't3',
+    title: '3. Multiplication & Division',
+    shortTitle: '3. Multiply & Divide',
+    reminders: [
+      '<strong>Single-Digit Multiplication:</strong> Use a chimney sum. Multiply each digit from right to left and write carried digits neatly underneath.',
+      '<strong>Bus Stop Division:</strong> Work from left to right. Divide into each digit and carry any remainder onto the next digit inside the bus stop.',
+      '<strong>2-Digit Long Multiplication (★):</strong> Remember to put a zero placeholder on the second row before multiplying by the tens digit!'
+    ],
+    subtopics: [
+      { id: 't3_s1', name: 'Single-Digit Chimney Multiplication', levels: ['Second Level', 'Third Level'] },
+      { id: 't3_s2', name: 'Bus Stop Division', levels: ['Second Level', 'Third Level'] },
+      { id: 't3_s3', name: 'Multiplication & Division Word Problems', levels: ['Third Level'] },
+      { id: 't3_s4', name: '2-Digit Long Multiplication (★ Extension)', levels: ['Fourth Level'] }
+    ]
+  },
+  {
+    id: 't4',
+    title: '4. Order of Operations (BODMAS)',
+    shortTitle: '4. BODMAS',
+    reminders: [
+      '<strong>Strict Order:</strong> 1. <strong>B</strong>rackets → 2. <strong>O</strong>rders (powers/roots) → 3. <strong>D</strong>ivision & <strong>M</strong>ultiplication (left to right) → 4. <strong>A</strong>ddition & <strong>S</strong>ubtraction (left to right).',
+      '<strong>Top Tip:</strong> Underline the part you calculate at each step and rewrite the rest of the expression directly underneath.'
+    ],
+    subtopics: [
+      { id: 't4_s1', name: 'Standard Expressions (No Brackets)', levels: ['Third Level'] },
+      { id: 't4_s2', name: 'Expressions with Brackets', levels: ['Third Level'] },
+      { id: 't4_s3', name: 'Insert Brackets Challenge (★ Extension)', levels: ['Fourth Level'] }
+    ]
+  },
+  {
+    id: 't5',
+    title: '5. Angles & Compass Directions',
+    shortTitle: '5. Angles & Compass',
+    reminders: [
+      '<strong>Angle Types:</strong> Acute (&lt; 90°) | Right (= 90°) | Obtuse (between 90° and 180°) | Straight (= 180°) | Reflex (between 180° and 360°).',
+      '<strong>Three-Letter Naming:</strong> The middle letter is always the vertex (corner). E.g., ∠ABC has its corner at B.',
+      '<strong>Angle Facts:</strong> Complementary = 90° | Supplementary (straight line) = 180° | Full turn = 360° | Angles in a triangle = 180°.',
+      '<strong>8-Point Compass:</strong> Adjacent main points (e.g. N to E) are 90° apart. Adjacent half-points (e.g. N to NE) are 45° apart.'
+    ],
+    subtopics: [
+      { id: 't5_s1', name: 'Classifying Angles (Acute, Right, Obtuse, Straight, Reflex)', levels: ['Second Level', 'Third Level'] },
+      { id: 't5_s2', name: 'Complementary, Supplementary & Full Turn Angles', levels: ['Third Level'] },
+      { id: 't5_s3', name: 'Angles in Triangles & Isosceles Triangles (★ Extension)', levels: ['Fourth Level'] },
+      { id: 't5_s4', name: '8-Point Compass Turns & Angles', levels: ['Second Level', 'Third Level'] }
+    ]
+  },
+  {
+    id: 't6',
+    title: '6. Decimals, Money & Profit/Loss',
+    shortTitle: '6. Decimals & Money',
+    reminders: [
+      '<strong>Ordering Decimals:</strong> Add trailing zeros so every number has the same number of decimal places (e.g. 0.5 = 0.500) before comparing.',
+      '<strong>Chimney Sums with Decimals:</strong> Line up the decimal points vertically! Write the decimal point in your answer row before starting.',
+      '<strong>Rounding to 2 d.p.:</strong> Look at the 3rd digit after the decimal point to decide whether to round up (5–9) or down (0–4).',
+      '<strong>Profit & Loss:</strong> Profit = Selling Price − Cost Price (when Selling &gt; Cost). Loss = Cost Price − Selling Price (when Cost &gt; Selling).'
+    ],
+    subtopics: [
+      { id: 't6_s1', name: 'Ordering Decimals up to 3 d.p.', levels: ['Third Level'] },
+      { id: 't6_s2', name: 'Rounding to 2 d.p. & 3 d.p. (★)', levels: ['Third Level', 'Fourth Level'] },
+      { id: 't6_s3', name: 'Decimal Four Operations (+, −, ×, ÷)', levels: ['Third Level'] },
+      { id: 't6_s4', name: 'Money Calculations, Change, Profit & Loss', levels: ['Third Level'] }
+    ]
+  },
+  {
+    id: 't7',
+    title: '7. Multiplying & Dividing by 10, 100, 1000 & Multiples',
+    shortTitle: '7. × and ÷ 10, 100, 1000',
+    reminders: [
+      '<strong>Powers of 10:</strong> Multiplying by 10, 100, or 1000 shifts digits 1, 2, or 3 places <strong>LEFT</strong>. Dividing shifts digits 1, 2, or 3 places <strong>RIGHT</strong>.',
+      '<strong>MANDATORY TWO-STAGE METHOD for Multiples:</strong> Do <strong>NOT</strong> use chimney sums when multiplying or dividing by multiples like 20, 300, or 4000! Break into two steps:<br>• <em>Multiply:</em> 24 × 30 → Step 1: 24 × 3 = 72 | Step 2: 72 × 10 = 720<br>• <em>Divide:</em> 1,800 ÷ 200 → Step 1: 1,800 ÷ 100 = 18 | Step 2: 18 ÷ 2 = 9'
+    ],
+    subtopics: [
+      { id: 't7_s1', name: 'Multiplying & Dividing by 10, 100, 1,000', levels: ['Second Level', 'Third Level'] },
+      { id: 't7_s2', name: 'Two-Stage Method for Multiples of 10, 100, 1,000', levels: ['Third Level'] }
+    ]
+  },
+  {
+    id: 't8',
+    title: '8. Coordinates & Line Symmetry',
+    shortTitle: '8. Coordinates & Symmetry',
+    reminders: [
+      '<strong>Coordinates (x, y):</strong> Always read/plot the horizontal x-coordinate first ("along the corridor"), then the vertical y-coordinate ("up the stairs"). Positive goes right/up; negative goes left/down.',
+      '<strong>Grid Accuracy:</strong> Points are plotted directly on the <strong>intersection</strong> of grid lines, and axis numbers sit directly <strong>on the grid lines</strong>—never in the spaces between lines!',
+      '<strong>Line Symmetry:</strong> A line of symmetry divides a 2D shape into two identical mirror-image halves.'
+    ],
+    subtopics: [
+      { id: 't8_s1', name: 'Reading Coordinates in All Four Quadrants', levels: ['Third Level'] },
+      { id: 't8_s2', name: 'Plotting & Finding Shape Centres (1st & 4 Quadrants)', levels: ['Third Level'] },
+      { id: 't8_s3', name: 'Reflections Across Axes & Missing Vertices (★ Extension)', levels: ['Fourth Level'] },
+      { id: 't8_s4', name: 'Line Symmetry in 2D Shapes & Capital Letters', levels: ['Second Level', 'Third Level'] }
+    ]
+  }
+];
+
+// ============================================================================
+// 2. SVG DIAGRAM GENERATORS (CARTESIAN PLANES ON INTERSECTIONS, ANGLES, COMPASS)
+// ============================================================================
+function renderCartesianSVG({ min = -5, max = 5, points = [], interactive = false, qId = '' }) {
+  const size = 340;
+  const pad = 32;
+  const steps = max - min;
+  const stepPx = (size - 2 * pad) / steps;
+
+  const toPxX = x => pad + (x - min) * stepPx;
+  const toPxY = y => pad + (max - y) * stepPx;
+
+  let lines = '';
+  let labels = '';
+
+  for (let v = min; v <= max; v++) {
+    const px = toPxX(v);
+    const py = toPxY(v);
+    const isZero = v === 0;
+
+    // Vertical grid line
+    lines += `<line x1="${px}" y1="${pad - 6}" x2="${px}" y2="${size - pad + 6}" stroke="${isZero ? '#1B365D' : '#CBD5E1'}" stroke-width="${isZero ? '2.4' : '1'}" />`;
+    // Horizontal grid line
+    lines += `<line x1="${pad - 6}" y1="${py}" x2="${size - pad + 6}" y2="${py}" stroke="${isZero ? '#1B365D' : '#CBD5E1'}" stroke-width="${isZero ? '2.4' : '1'}" />`;
+
+    if (min < 0) {
+      // Four-quadrant labels right on the axes at the grid lines
+      if (!isZero) {
+        const yAxisX = toPxX(0);
+        const xAxisY = toPxY(0);
+        // Tick marks
+        lines += `<line x1="${px}" y1="${xAxisY - 3.5}" x2="${px}" y2="${xAxisY + 3.5}" stroke="#1B365D" stroke-width="1.8" />`;
+        lines += `<line x1="${yAxisX - 3.5}" y1="${py}" x2="${yAxisX + 3.5}" y2="${py}" stroke="#1B365D" stroke-width="1.8" />`;
+        // Numbers centered directly on the grid line
+        labels += `<text x="${px}" y="${xAxisY + 15}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1B365D">${v}</text>`;
+        labels += `<text x="${yAxisX - 8}" y="${py + 3.5}" text-anchor="end" font-size="10.5" font-weight="600" fill="#1B365D">${v}</text>`;
+      } else {
+        labels += `<text x="${toPxX(0) - 7}" y="${toPxY(0) + 14}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1B365D">0</text>`;
+      }
+    } else {
+      // First quadrant (0 to max) labels directly on grid lines
+      const yAxisX = toPxX(0);
+      const xAxisY = toPxY(0);
+      if (!isZero) {
+        lines += `<line x1="${px}" y1="${xAxisY - 3.5}" x2="${px}" y2="${xAxisY + 3.5}" stroke="#1B365D" stroke-width="1.8" />`;
+        lines += `<line x1="${yAxisX - 3.5}" y1="${py}" x2="${yAxisX + 3.5}" y2="${py}" stroke="#1B365D" stroke-width="1.8" />`;
+        labels += `<text x="${px}" y="${xAxisY + 16}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1B365D">${v}</text>`;
+        labels += `<text x="${yAxisX - 8}" y="${py + 3.5}" text-anchor="end" font-size="10.5" font-weight="600" fill="#1B365D">${v}</text>`;
+      } else {
+        labels += `<text x="${yAxisX - 7}" y="${xAxisY + 15}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1B365D">0</text>`;
+      }
+    }
+  }
+
+  // Axis arrows & x, y labels
+  const xAxisY = toPxY(0);
+  const yAxisX = toPxX(0);
+  const arrows = `
+    <polygon points="${size - pad + 10},${xAxisY} ${size - pad + 3},${xAxisY - 4} ${size - pad + 3},${xAxisY + 4}" fill="#1B365D"/>
+    <text x="${size - pad + 11}" y="${xAxisY + 14}" font-size="12" font-weight="800" fill="#1B365D">x</text>
+    <polygon points="${yAxisX},${pad - 10} ${yAxisX - 4},${pad - 3} ${yAxisX + 4},${pad - 3}" fill="#1B365D"/>
+    <text x="${yAxisX - 14}" y="${pad - 6}" font-size="12" font-weight="800" fill="#1B365D">y</text>
+  `;
+
+  // Plotted points strictly on line intersections
+  let ptsSvg = '';
+  points.forEach(pt => {
+    const cx = toPxX(pt.x);
+    const cy = toPxY(pt.y);
+    const dx = pt.x >= 3 ? -14 : 12;
+    const dy = pt.y >= 4 ? 16 : -10;
+    ptsSvg += `
+      <circle cx="${cx}" cy="${cy}" r="5.5" fill="#008080" stroke="#1B365D" stroke-width="1.8" />
+      <rect x="${cx + dx - 8}" y="${cy + dy - 11}" width="16" height="15" rx="3" fill="#ffffff" stroke="#008080" stroke-width="1.2"/>
+      <text x="${cx + dx}" y="${cy + dy}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#006666">${pt.label}</text>
+    `;
+  });
+
+  // Interactive clickable grid intersections for self-study plotting
+  let clickTargets = '';
+  if (interactive) {
+    for (let x = min; x <= max; x++) {
+      for (let y = min; y <= max; y++) {
+        const cx = toPxX(x);
+        const cy = toPxY(y);
+        clickTargets += `<circle cx="${cx}" cy="${cy}" r="7" fill="transparent" class="cursor-pointer hover:fill-teal/30" onclick="toggleInteractiveDot('${qId}', ${x}, ${y}, ${cx}, ${cy})" />`;
+      }
+    }
+  }
+
+  return `
+    <div class="my-3 flex flex-col items-center bg-white p-3 rounded-xl border border-slate-200 max-w-sm mx-auto">
+      <svg id="svg-${qId}" viewBox="0 0 ${size} ${size}" class="w-full max-w-[320px] h-auto select-none">
+        ${lines}
+        ${arrows}
+        ${labels}
+        ${ptsSvg}
+        <g id="user-dots-${qId}"></g>
+        ${clickTargets}
+      </svg>
+      ${interactive ? `<div class="mt-1.5 flex items-center justify-between w-full text-xs text-slate-500 px-2">
+        <span>Click grid intersections to plot points</span>
+        <button type="button" onclick="clearInteractiveDots('${qId}')" class="text-teal font-semibold hover:underline">Clear points</button>
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function toggleInteractiveDot(qId, x, y, cx, cy) {
+  const group = document.getElementById(`user-dots-${qId}`);
+  if (!group) return;
+  const existing = group.querySelector(`[data-coord="${x},${y}"]`);
+  if (existing) {
+    existing.remove();
+  } else {
+    const ns = "http://www.w3.org/2000/svg";
+    const g = document.createElementNS(ns, "g");
+    g.setAttribute("data-coord", `${x},${y}`);
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", cx);
+    c.setAttribute("cy", cy);
+    c.setAttribute("r", "5.5");
+    c.setAttribute("fill", "#e11d48");
+    c.setAttribute("stroke", "#1B365D");
+    c.setAttribute("stroke-width", "1.5");
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", cx + 8);
+    t.setAttribute("y", cy - 7);
+    t.setAttribute("font-size", "9.5");
+    t.setAttribute("font-weight", "700");
+    t.setAttribute("fill", "#be123c");
+    t.textContent = `(${x},${y})`;
+    g.appendChild(c);
+    g.appendChild(t);
+    group.appendChild(g);
+  }
+}
+
+function clearInteractiveDots(qId) {
+  const group = document.getElementById(`user-dots-${qId}`);
+  if (group) group.innerHTML = '';
+}
+
+function renderAngleSVG(deg) {
+  const rad = (deg * Math.PI) / 180;
+  const cx = 110, cy = 115, r = 80;
+  const x2 = cx + r * Math.cos(-rad);
+  const y2 = cy + r * Math.sin(-rad);
+  const arcR = 26;
+  const ax = cx + arcR * Math.cos(-rad);
+  const ay = cy + arcR * Math.sin(-rad);
+  const largeArc = deg > 180 ? 1 : 0;
+  const sweep = 0; // counter-clockwise visually
+
+  const arcPath = deg === 90
+    ? `<polyline points="${cx + 18},${cy} ${cx + 18},${cy - 18} ${cx},${cy - 18}" fill="none" stroke="#008080" stroke-width="2"/>`
+    : `<path d="M ${cx + arcR},${cy} A ${arcR},${arcR} 0 ${largeArc},${sweep} ${ax},${ay}" fill="none" stroke="#008080" stroke-width="2.2"/>`;
+
+  return `
+    <div class="my-2 inline-flex items-center bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+      <svg viewBox="0 0 220 155" class="w-44 h-32">
+        <line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#1B365D" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#1B365D" stroke-width="2.5" stroke-linecap="round"/>
+        ${arcPath}
+        <circle cx="${cx}" cy="${cy}" r="3.5" fill="#1B365D"/>
+        <text x="${cx + 34}" y="${cy - 10}" font-size="12" font-weight="700" fill="#008080">${deg}°</text>
+      </svg>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 3. SEED QUESTION BANK (ALL PHS S1 WORKBOOK QUESTIONS)
+// ============================================================================
+let QUESTION_BANK = [
+  // --- SECTION 1: WHOLE NUMBERS ---
+  {
+    id: 'wb_1_1a', topicId: 't1', subtopicId: 't1_s1', level: 'Second Level', source: 'Workbook',
+    prompt: 'Write the number <strong>4,520</strong> in words.',
+    placeholder: 'e.g. Four thousand...',
+    answer: 'Four thousand, five hundred and twenty',
+    accepted: ['four thousand five hundred and twenty', 'four thousand, five hundred and twenty', 'four thousand five hundred twenty'],
+    solution: '4 in the thousands column = Four thousand; 5 in hundreds = five hundred; 2 in tens = twenty → <strong>Four thousand, five hundred and twenty</strong>.'
+  },
+  {
+    id: 'wb_1_1d', topicId: 't1', subtopicId: 't1_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Write the number <strong>604,215</strong> in words.',
+    placeholder: 'Type in words...',
+    answer: 'Six hundred and four thousand, two hundred and fifteen',
+    accepted: ['six hundred and four thousand two hundred and fifteen', 'six hundred and four thousand, two hundred and fifteen', 'six hundred four thousand two hundred fifteen'],
+    solution: '604 thousands = Six hundred and four thousand; 215 = two hundred and fifteen → <strong>Six hundred and four thousand, two hundred and fifteen</strong>.'
+  },
+  {
+    id: 'wb_1_2a', topicId: 't1', subtopicId: 't1_s1', level: 'Second Level', source: 'Workbook',
+    prompt: 'Write in figures: <em>"Seventeen thousand, four hundred and two"</em>',
+    placeholder: 'e.g. 17,402',
+    answer: '17,402',
+    accepted: ['17402', '17,402'],
+    solution: '17 thousand = 17,000; four hundred and two = 402 → <strong>17,402</strong>.'
+  },
+  {
+    id: 'wb_1_2e', topicId: 't1', subtopicId: 't1_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Write in figures: <em>"Eight hundred and six thousand and forty-one"</em>',
+    placeholder: 'e.g. 806,041',
+    answer: '806,041',
+    accepted: ['806041', '806,041'],
+    solution: '806 thousand = 806,000; no hundreds (0); forty-one = 41 → <strong>806,041</strong>.'
+  },
+  {
+    id: 'wb_1_3b', topicId: 't1', subtopicId: 't1_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'State the value of the underlined digit in: <strong><u>8</u>2,910</strong>',
+    placeholder: 'e.g. 80,000',
+    answer: '80,000',
+    accepted: ['80000', '80,000', '8 ten thousands', 'eighty thousand'],
+    solution: 'The digit 8 is in the Ten Thousands column, so its value is <strong>80,000</strong> (8 ten thousands).'
+  },
+  {
+    id: 'wb_1_3c', topicId: 't1', subtopicId: 't1_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'State the value of the underlined digit in: <strong><u>4</u>19,005</strong>',
+    placeholder: 'e.g. 400,000',
+    answer: '400,000',
+    accepted: ['400000', '400,000', '4 hundred thousands', 'four hundred thousand'],
+    solution: 'The digit 4 is in the Hundred Thousands column, so its value is <strong>400,000</strong>.'
+  },
+  {
+    id: 'wb_1_4c', topicId: 't1', subtopicId: 't1_s3', level: 'Third Level', source: 'Workbook',
+    prompt: 'Put these numbers in ascending order (smallest to largest), separated by commas:<br><strong>128,400, &nbsp; 182,400, &nbsp; 124,800, &nbsp; 128,040</strong>',
+    placeholder: 'smallest, ..., largest',
+    answer: '124,800, 128,040, 128,400, 182,400',
+    accepted: ['124800,128040,128400,182400'],
+    isListOrder: true,
+    solution: 'Compare column by column from left to right:<br>124,800 &lt; 128,040 &lt; 128,400 &lt; 182,400.'
+  },
+  {
+    id: 'wb_1_5d', topicId: 't1', subtopicId: 't1_s4', level: 'Second Level', source: 'Workbook',
+    prompt: 'Round <strong>45,650</strong> to the nearest <strong>100</strong>.',
+    placeholder: 'Enter rounded number',
+    answer: '45,700',
+    accepted: ['45700', '45,700'],
+    solution: 'The hundreds digit is 6. The digit to its right is 5, so we round UP → <strong>45,700</strong>.'
+  },
+  {
+    id: 'wb_1_5h', topicId: 't1', subtopicId: 't1_s4', level: 'Third Level', source: 'Workbook',
+    prompt: 'Round <strong>348,900</strong> to the nearest <strong>10,000</strong>.',
+    placeholder: 'Enter rounded number',
+    answer: '350,000',
+    accepted: ['350000', '350,000'],
+    solution: 'The ten thousands digit is 4. The digit to its right is 8 (≥ 5), so round UP → <strong>350,000</strong>.'
+  },
+  {
+    id: 'wb_1_6', topicId: 't1', subtopicId: 't1_s5', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'In the number <strong>452,510</strong>, how many times larger is the first 5 than the second 5?',
+    placeholder: 'e.g. 100',
+    answer: '100',
+    accepted: ['100', '100 times', '100 times larger', 'one hundred'],
+    solution: 'First 5 = 50,000 (Ten Thousands). Second 5 = 500 (Hundreds). 50,000 ÷ 500 = <strong>100 times larger</strong>.'
+  },
+  {
+    id: 'wb_1_7', topicId: 't1', subtopicId: 't1_s5', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'A whole number rounded to the nearest 1,000 gives <strong>46,000</strong>. Enter the <strong>smallest</strong> and <strong>largest</strong> possible whole numbers separated by a comma.',
+    placeholder: 'smallest, largest',
+    answer: '45,500, 46,499',
+    accepted: ['45500,46499'],
+    isListOrder: true,
+    solution: 'Halfway below 46,000 is <strong>45,500</strong> (rounds up to 46,000). The largest whole number that rounds down to 46,000 is <strong>46,499</strong>.'
+  },
+
+  // --- SECTION 2: ADDITION & SUBTRACTION ---
+  {
+    id: 'wb_2_1b', topicId: 't2', subtopicId: 't2_s1', level: 'Second Level', source: 'Workbook',
+    prompt: 'Calculate using a chimney sum: <strong>18,475 + 6,389</strong>',
+    placeholder: 'Enter answer',
+    answer: '24,864',
+    accepted: ['24864', '24,864'],
+    solution: `<pre class="chimney-grid bg-slate-100 p-2.5 rounded-lg inline-block">  18,475\n+  6,389\n────────\n  24,864</pre>`
+  },
+  {
+    id: 'wb_2_1j', topicId: 't2', subtopicId: 't2_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Calculate using a chimney sum: <strong>500,000 − 142,650</strong>',
+    placeholder: 'Enter answer',
+    answer: '357,350',
+    accepted: ['357350', '357,350'],
+    solution: `<pre class="chimney-grid bg-slate-100 p-2.5 rounded-lg inline-block">  500,000\n− 142,650\n─────────\n  357,350</pre>`
+  },
+  {
+    id: 'wb_2_2d', topicId: 't2', subtopicId: 't2_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'A stadium holds <strong>60,400</strong> fans. <strong>24,680</strong> tickets are sold to home fans and <strong>18,950</strong> to away fans. How many seats are still empty?',
+    placeholder: 'Enter empty seats',
+    answer: '16,770',
+    accepted: ['16770', '16,770', '16770 seats'],
+    solution: 'Step 1 (Total sold): 24,680 + 18,950 = 43,630.<br>Step 2 (Empty seats): 60,400 − 43,630 = <strong>16,770 seats</strong>.'
+  },
+  {
+    id: 'wb_2_3b', topicId: 't2', subtopicId: 't2_s3', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'Find the three missing digits (from top to bottom) in this addition chimney sum:<br><pre class="chimney-grid bg-slate-100 p-2.5 rounded-lg inline-block mt-1">   6  [A]  8\n+ [B]  7   5\n────────────\n   9   2  [C]</pre>',
+    placeholder: 'A, B, C (e.g. 4, 2, 3)',
+    answer: '4, 2, 3',
+    accepted: ['4,2,3'],
+    isListOrder: true,
+    solution: 'Units: 8 + 5 = 13 → <strong>C = 3</strong> (carry 1).<br>Tens: A + 7 + 1 = 12 → <strong>A = 4</strong> (carry 1).<br>Hundreds: 6 + B + 1 = 9 → <strong>B = 2</strong>.'
+  },
+
+  // --- SECTION 3: MULTIPLICATION & DIVISION ---
+  {
+    id: 'wb_3_1c', topicId: 't3', subtopicId: 't3_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Calculate using a chimney sum: <strong>4,089 × 7</strong>',
+    placeholder: 'Enter answer',
+    answer: '28,623',
+    accepted: ['28623', '28,623'],
+    solution: `<pre class="chimney-grid bg-slate-100 p-2.5 rounded-lg inline-block">   4,089\n×      7\n────────\n  28,623</pre>`
+  },
+  {
+    id: 'wb_3_2d', topicId: 't3', subtopicId: 't3_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Calculate using a Bus Stop sum: <strong>19,404 ÷ 9</strong>',
+    placeholder: 'Enter answer',
+    answer: '2,156',
+    accepted: ['2156', '2,156'],
+    solution: '19 ÷ 9 = 2 rem 1; 14 ÷ 9 = 1 rem 5; 50 ÷ 9 = 5 rem 5; 54 ÷ 9 = 6 → <strong>2,156</strong>.'
+  },
+  {
+    id: 'wb_3_3d', topicId: 't3', subtopicId: 't3_s3', level: 'Third Level', source: 'Workbook',
+    prompt: 'A school buys <strong>9</strong> identical interactive whiteboards for a total cost of <strong>£11,205</strong>. What is the cost of 1 whiteboard?',
+    placeholder: 'e.g. £1,245',
+    answer: '£1,245',
+    accepted: ['1245', '1,245', '£1245', '£1,245'],
+    solution: 'Bus stop division: £11,205 ÷ 9 = <strong>£1,245</strong>.'
+  },
+  {
+    id: 'wb_3_4c', topicId: 't3', subtopicId: 't3_s4', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'Long Multiplication (use a 2-row chimney sum with a zero placeholder): <strong>156 × 32</strong>',
+    placeholder: 'Enter answer',
+    answer: '4,992',
+    accepted: ['4992', '4,992'],
+    solution: 'Row 1 (156 × 2) = 312.<br>Row 2 (156 × 30) = 4,680.<br>Total: 312 + 4,680 = <strong>4,992</strong>.'
+  },
+
+  // --- SECTION 4: BODMAS ---
+  {
+    id: 'wb_4_1g', topicId: 't4', subtopicId: 't4_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Evaluate using BODMAS: <strong>18 − 4 × 3 + 2</strong>',
+    placeholder: 'Enter number',
+    answer: '8',
+    accepted: ['8'],
+    solution: 'Multiply first: 4 × 3 = 12.<br>Then left to right: 18 − 12 + 2 = 6 + 2 = <strong>8</strong>.'
+  },
+  {
+    id: 'wb_4_1i', topicId: 't4', subtopicId: 't4_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Evaluate using BODMAS: <strong>40 − (12 + 3 × 4)</strong>',
+    placeholder: 'Enter number',
+    answer: '16',
+    accepted: ['16'],
+    solution: 'Inside brackets, multiply first: 3 × 4 = 12, then 12 + 12 = 24.<br>Then subtract: 40 − 24 = <strong>16</strong>.'
+  },
+  {
+    id: 'wb_4_2c', topicId: 't4', subtopicId: 't4_s3', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'Insert one pair of brackets into <strong>18 − 6 ÷ 3 + 1 = 5</strong> to make it true. Type the full corrected equation.',
+    placeholder: 'e.g. (18 - 6) / 3 + 1 = 5',
+    answer: '(18 − 6) ÷ 3 + 1 = 5',
+    accepted: ['(18-6)÷3+1=5', '(18-6)/3+1=5', '(18-6)÷3+1', '(18-6)/3+1'],
+    solution: '<strong>(18 − 6) ÷ 3 + 1</strong> = 12 ÷ 3 + 1 = 4 + 1 = 5.'
+  },
+
+  // --- SECTION 5: ANGLES & COMPASS ---
+  {
+    id: 'wb_5_1d', topicId: 't5', subtopicId: 't5_s1', level: 'Second Level', source: 'Workbook',
+    prompt: 'Classify an angle measuring <strong>260°</strong> (Acute, Right, Obtuse, Straight, or Reflex).' + renderAngleSVG(260),
+    placeholder: 'e.g. Reflex',
+    answer: 'Reflex',
+    accepted: ['reflex', 'reflex angle'],
+    solution: '260° is between 180° and 360°, so it is a <strong>Reflex</strong> angle.'
+  },
+  {
+    id: 'wb_5_3d', topicId: 't5', subtopicId: 't5_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Three angles lie on a straight line (180°). Two of them are <strong>48°</strong> and <strong>77°</strong>. Calculate the third angle.',
+    placeholder: 'e.g. 55°',
+    answer: '55°',
+    accepted: ['55', '55°', '55 degrees'],
+    solution: '48° + 77° = 125°. Straight line = 180° → 180° − 125° = <strong>55°</strong>.'
+  },
+  {
+    id: 'wb_5_4d', topicId: 't5', subtopicId: 't5_s3', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'An isosceles triangle has a top angle of <strong>40°</strong>. Find the size of each of the two equal base angles.',
+    placeholder: 'e.g. 70°',
+    answer: '70°',
+    accepted: ['70', '70°', '70 degrees'],
+    solution: 'Angles in a triangle = 180°. Remaining for both base angles: 180° − 40° = 140°. Divide by 2: 140° ÷ 2 = <strong>70°</strong>.'
+  },
+  {
+    id: 'wb_5_5e', topicId: 't5', subtopicId: 't5_s4', level: 'Third Level', source: 'Workbook',
+    prompt: 'How many degrees do you turn going <strong>clockwise</strong> from <strong>North</strong> to <strong>South-East</strong>?',
+    placeholder: 'e.g. 135°',
+    answer: '135°',
+    accepted: ['135', '135°', '135 degrees'],
+    solution: 'North to East = 90°, plus East to South-East = 45°. Total = 90° + 45° = <strong>135°</strong>.'
+  },
+
+  // --- SECTION 6: DECIMALS & MONEY ---
+  {
+    id: 'wb_6_1a', topicId: 't6', subtopicId: 't6_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Put these decimals in ascending order (smallest to largest), separated by commas:<br><strong>0.45, &nbsp; 0.405, &nbsp; 0.5, &nbsp; 0.045</strong>',
+    placeholder: 'smallest, ..., largest',
+    answer: '0.045, 0.405, 0.45, 0.5',
+    accepted: ['0.045,0.405,0.45,0.5'],
+    isListOrder: true,
+    solution: 'Write with 3 decimal places: 0.045, 0.405, 0.450, 0.500 → <strong>0.045, 0.405, 0.45, 0.5</strong>.'
+  },
+  {
+    id: 'wb_6_2c', topicId: 't6', subtopicId: 't6_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Round <strong>0.598</strong> to <strong>2 decimal places</strong>.',
+    placeholder: 'e.g. 0.60',
+    answer: '0.60',
+    accepted: ['0.60', '0.6'],
+    solution: 'The 2nd decimal digit is 9; the 3rd digit is 8 (round up) → 0.59 rounds up to <strong>0.60</strong>.'
+  },
+  {
+    id: 'wb_6_2e', topicId: 't6', subtopicId: 't6_s2', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'Round <strong>7.4126</strong> to <strong>3 decimal places</strong>.',
+    placeholder: 'e.g. 7.413',
+    answer: '7.413',
+    accepted: ['7.413'],
+    solution: 'The 3rd decimal digit is 2; the 4th digit is 6 (≥ 5), so round up → <strong>7.413</strong>.'
+  },
+  {
+    id: 'wb_6_3e', topicId: 't6', subtopicId: 't6_s3', level: 'Third Level', source: 'Workbook',
+    prompt: 'Calculate using a chimney sum (line up decimal points): <strong>30.00 − 14.65</strong>',
+    placeholder: 'e.g. 15.35',
+    answer: '15.35',
+    accepted: ['15.35'],
+    solution: 'Line up the decimal points: 30.00 − 14.65 = <strong>15.35</strong>.'
+  },
+  {
+    id: 'wb_6_5c', topicId: 't6', subtopicId: 't6_s4', level: 'Third Level', source: 'Workbook',
+    prompt: 'A shopkeeper buys a box of <strong>10 footballs</strong> for <strong>£85.00</strong> and sells all 10 for <strong>£11.50 each</strong>. State whether she makes a profit or a loss, and by how much.',
+    placeholder: 'e.g. Profit of £30.00',
+    answer: 'Profit of £30.00',
+    accepted: ['profit of £30', 'profit of £30.00', 'profit £30', 'profit £30.00', '£30 profit', '£30.00 profit'],
+    solution: 'Total Sales = 10 × £11.50 = £115.00.<br>Since Selling Price &gt; Cost Price: £115.00 − £85.00 = <strong>Profit of £30.00</strong>.'
+  },
+
+  // --- SECTION 7: X AND / BY 10, 100, 1000 ---
+  {
+    id: 'wb_7_1c', topicId: 't7', subtopicId: 't7_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Calculate: <strong>0.65 × 1,000</strong>',
+    placeholder: 'Enter answer',
+    answer: '650',
+    accepted: ['650', '650.0'],
+    solution: 'Shift digits 3 places to the LEFT: 0.65 → 6.5 → 65 → <strong>650</strong>.'
+  },
+  {
+    id: 'wb_7_2b', topicId: 't7', subtopicId: 't7_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Use the <strong>Two-Stage Method</strong> to calculate: <strong>34 × 300</strong>',
+    placeholder: 'Enter final answer',
+    answer: '10,200',
+    accepted: ['10200', '10,200'],
+    solution: '<strong>Step 1:</strong> 34 × 3 = 102<br><strong>Step 2:</strong> 102 × 100 = <strong>10,200</strong>'
+  },
+  {
+    id: 'wb_7_2f', topicId: 't7', subtopicId: 't7_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Use the <strong>Two-Stage Method</strong> to calculate: <strong>4,500 ÷ 500</strong>',
+    placeholder: 'Enter final answer',
+    answer: '9',
+    accepted: ['9'],
+    solution: '<strong>Step 1:</strong> 4,500 ÷ 100 = 45<br><strong>Step 2:</strong> 45 ÷ 5 = <strong>9</strong>'
+  },
+
+  // --- SECTION 8: COORDINATES & SYMMETRY ---
+  {
+    id: 'wb_8_1', topicId: 't8', subtopicId: 't8_s1', level: 'Third Level', source: 'Workbook',
+    prompt: 'Read the coordinates <strong>(x, y)</strong> of points <strong>A, B, C, D, E, and F</strong> plotted directly on the grid-line intersections below. Enter them in order separated by semicolons (e.g. <code>(3,4); (-4,2); ...</code>):' +
+      renderCartesianSVG({
+        min: -5, max: 5,
+        points: [
+          { x: 3, y: 4, label: 'A' },
+          { x: -4, y: 2, label: 'B' },
+          { x: -2, y: -4, label: 'C' },
+          { x: 4, y: -3, label: 'D' },
+          { x: 0, y: 3, label: 'E' },
+          { x: -3, y: 0, label: 'F' }
+        ]
+      }),
+    placeholder: '(3,4); (-4,2); (-2,-4); (4,-3); (0,3); (-3,0)',
+    answer: 'A(3, 4), B(−4, 2), C(−2, −4), D(4, −3), E(0, 3), F(−3, 0)',
+    accepted: ['(3,4);(-4,2);(-2,-4);(4,-3);(0,3);(-3,0)', '(3,4),(-4,2),(-2,-4),(4,-3),(0,3),(-3,0)'],
+    solution: 'Always read along the corridor (x) first, then up/down the stairs (y):<br><strong>A(3, 4), B(−4, 2), C(−2, −4), D(4, −3), E(0, 3), F(−3, 0)</strong>.'
+  },
+  {
+    id: 'wb_8_2', topicId: 't8', subtopicId: 't8_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Use the interactive first-quadrant grid below to plot <strong>A(2, 2), B(6, 2), C(6, 6), and D(2, 6)</strong> on the grid-line intersections. What are the coordinates of the <strong>exact centre</strong> of square ABCD?' +
+      renderCartesianSVG({ min: 0, max: 10, interactive: true, qId: 'wb_8_2' }),
+    placeholder: '(x, y)',
+    answer: '(4, 4)',
+    accepted: ['(4,4)', '4,4'],
+    solution: 'Halfway between x = 2 and x = 6 is 4; halfway between y = 2 and y = 6 is 4 → <strong>(4, 4)</strong>.'
+  },
+  {
+    id: 'wb_8_3', topicId: 't8', subtopicId: 't8_s2', level: 'Third Level', source: 'Workbook',
+    prompt: 'Plot <strong>E(−3, 2), F(4, 2), G(4, −2), and H(−3, −2)</strong> on the four-quadrant grid below. Write down the coordinates of the <strong>exact centre</strong> of rectangle EFGH:' +
+      renderCartesianSVG({ min: -5, max: 5, interactive: true, qId: 'wb_8_3' }),
+    placeholder: '(x, y)',
+    answer: '(0.5, 0)',
+    accepted: ['(0.5,0)', '0.5,0', '(1/2,0)', '1/2,0'],
+    solution: 'Halfway between x = −3 and x = 4 is 0.5; halfway between y = 2 and y = −2 is 0 → <strong>(0.5, 0)</strong>.'
+  },
+  {
+    id: 'wb_8_4', topicId: 't8', subtopicId: 't8_s3', level: 'Fourth Level', source: 'Workbook ★',
+    prompt: 'Three corners of a square are <strong>J(−4, 4), K(2, 4), and L(2, −2)</strong>. What are the coordinates of the fourth corner <strong>M</strong>?',
+    placeholder: '(x, y)',
+    answer: '(−4, −2)',
+    accepted: ['(-4,-2)', '-4,-2'],
+    solution: 'M shares the x-coordinate of J (−4) and the y-coordinate of L (−2) → <strong>(−4, −2)</strong>.'
+  },
+  {
+    id: 'wb_8_5', topicId: 't8', subtopicId: 't8_s4', level: 'Second Level', source: 'Workbook',
+    prompt: 'How many lines of symmetry does a <strong>regular hexagon</strong> have?',
+    placeholder: 'Enter number',
+    answer: '6',
+    accepted: ['6', 'six'],
+    solution: 'A regular 6-sided polygon (regular hexagon) has <strong>6</strong> lines of symmetry.'
+  }
+];
+
+// ============================================================================
+// 4. INFINITE PROCEDURAL QUESTION GENERATOR ENGINE
+// ============================================================================
+const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const fmtNum = n => n.toLocaleString('en-GB');
+
+let genCounter = 1;
+
+function createProceduralQuestion(topicId, subtopicId, levelFilter) {
+  const id = `gen_${Date.now()}_${genCounter++}`;
+
+  // Choose topic if ALL
+  let targetTopic = topicId === 'ALL' ? pick(CURRICULUM) : CURRICULUM.find(t => t.id === topicId);
+  let validSubs = targetTopic.subtopics;
+  if (subtopicId && subtopicId !== 'ALL') {
+    validSubs = validSubs.filter(s => s.id === subtopicId);
+  }
+  if (levelFilter && levelFilter !== 'ALL') {
+    const filtered = validSubs.filter(s => s.levels.includes(levelFilter));
+    if (filtered.length > 0) validSubs = filtered;
+  }
+  const sub = pick(validSubs);
+  const chosenLevel = (levelFilter && levelFilter !== 'ALL' && sub.levels.includes(levelFilter))
+    ? levelFilter
+    : pick(sub.levels);
+
+  // Generators mapped by subtopic ID
+  switch (sub.id) {
+    case 't1_s1': {
+      const n = chosenLevel === 'Second Level' ? randInt(1200, 98500) : randInt(105000, 989500);
+      const formatted = fmtNum(n);
+      return {
+        id, topicId: 't1', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `Write the number <strong>${formatted}</strong> in figures without commas, OR type it back with correct comma grouping:`,
+        placeholder: formatted,
+        answer: formatted,
+        accepted: [String(n), formatted],
+        solution: `Grouping in threes from the right gives <strong>${formatted}</strong>.`
+      };
+    }
+    case 't1_s2': {
+      const digits = [randInt(1, 9), randInt(1, 9), randInt(1, 9), randInt(1, 9), randInt(1, 9), randInt(1, 9)];
+      const idx = chosenLevel === 'Second Level' ? randInt(2, 4) : randInt(0, 2);
+      const placeNames = ['Hundred Thousands', 'Ten Thousands', 'Thousands', 'Hundreds', 'Tens', 'Units'];
+      const multipliers = [100000, 10000, 1000, 100, 10, 1];
+      const val = digits[idx] * multipliers[idx];
+      const displayStr = digits.map((d, i) => (i === 3 ? ',' : '') + (i === idx ? `<u><strong>${d}</strong></u>` : d)).join('');
+      return {
+        id, topicId: 't1', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `State the numerical value of the underlined digit in: <strong>${displayStr}</strong>`,
+        placeholder: `e.g. ${fmtNum(val)}`,
+        answer: fmtNum(val),
+        accepted: [String(val), fmtNum(val)],
+        solution: `The underlined digit ${digits[idx]} is in the <strong>${placeNames[idx]}</strong> column, giving a value of <strong>${fmtNum(val)}</strong>.`
+      };
+    }
+    case 't1_s3': {
+      const base = chosenLevel === 'Second Level' ? randInt(2000, 9000) : randInt(120000, 850000);
+      const nums = [base + 410, base + 140, base + 401, base + 104];
+      const sorted = [...nums].sort((a, b) => a - b);
+      return {
+        id, topicId: 't1', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `Put these numbers in ascending order (smallest to largest), separated by commas:<br><strong>${nums.map(fmtNum).join(', &nbsp; ')}</strong>`,
+        placeholder: 'smallest, ..., largest',
+        answer: sorted.map(fmtNum).join(', '),
+        accepted: [sorted.join(',')],
+        isListOrder: true,
+        solution: `Comparing place values from left to right: <strong>${sorted.map(fmtNum).join(' &lt; ')}</strong>.`
+      };
+    }
+    case 't1_s4': {
+      const roundTo = chosenLevel === 'Second Level' ? pick([10, 100, 1000]) : pick([1000, 10000, 100000]);
+      const n = randInt(12345, 894650);
+      const rounded = Math.round(n / roundTo) * roundTo;
+      return {
+        id, topicId: 't1', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `Round <strong>${fmtNum(n)}</strong> to the nearest <strong>${fmtNum(roundTo)}</strong>.`,
+        placeholder: 'Enter rounded number',
+        answer: fmtNum(rounded),
+        accepted: [String(rounded), fmtNum(rounded)],
+        solution: `Rounding ${fmtNum(n)} to the nearest ${fmtNum(roundTo)} gives <strong>${fmtNum(rounded)}</strong>.`
+      };
+    }
+    case 't1_s5': {
+      const k = randInt(12, 85) * 1000;
+      const small = k - 500;
+      const large = k + 499;
+      return {
+        id, topicId: 't1', subtopicId: sub.id, level: 'Fourth Level', source: 'Generated ★',
+        prompt: `A whole number rounded to the nearest 1,000 is <strong>${fmtNum(k)}</strong>. Enter the <strong>smallest</strong> and <strong>largest</strong> possible whole numbers separated by a comma.`,
+        placeholder: 'smallest, largest',
+        answer: `${fmtNum(small)}, ${fmtNum(large)}`,
+        accepted: [`${small},${large}`],
+        isListOrder: true,
+        solution: `Smallest = <strong>${fmtNum(small)}</strong> (halfway below ${fmtNum(k)}); Largest = <strong>${fmtNum(large)}</strong>.`
+      };
+    }
+    case 't2_s1': {
+      const isAdd = Math.random() > 0.45;
+      const maxVal = chosenLevel === 'Second Level' ? 45000 : 480000;
+      const a = randInt(12500, maxVal);
+      const b = randInt(4500, isAdd ? maxVal : a - 1200);
+      const ans = isAdd ? a + b : a - b;
+      const op = isAdd ? '+' : '−';
+      return {
+        id, topicId: 't2', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `Calculate using a chimney sum: <strong>${fmtNum(a)} ${op} ${fmtNum(b)}</strong>`,
+        placeholder: 'Enter answer',
+        answer: fmtNum(ans),
+        accepted: [String(ans), fmtNum(ans)],
+        solution: `<pre class="chimney-grid bg-slate-100 p-2.5 rounded-lg inline-block">  ${fmtNum(a)}\n${op} ${fmtNum(b)}\n─────────\n  ${fmtNum(ans)}</pre>`
+      };
+    }
+    case 't2_s2': {
+      const cap = randInt(40, 75) * 1000;
+      const home = randInt(15000, 28000);
+      const away = randInt(8000, 14000);
+      const empty = cap - (home + away);
+      return {
+        id, topicId: 't2', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `A Scottish Premiership stadium has a capacity of <strong>${fmtNum(cap)}</strong>. <strong>${fmtNum(home)}</strong> home tickets and <strong>${fmtNum(away)}</strong> away tickets are sold. How many seats remain empty?`,
+        placeholder: 'Enter empty seats',
+        answer: fmtNum(empty),
+        accepted: [String(empty), fmtNum(empty)],
+        solution: `Total sold = ${fmtNum(home)} + ${fmtNum(away)} = ${fmtNum(home + away)}.<br>Empty seats = ${fmtNum(cap)} − ${fmtNum(home + away)} = <strong>${fmtNum(empty)}</strong>.`
+      };
+    }
+    case 't2_s3': {
+      const d1 = randInt(2, 6), A = randInt(1, 5), u1 = randInt(1, 5);
+      const B = randInt(1, 3), t2 = randInt(1, 4), C = randInt(1, 4);
+      const top = d1 * 100 + A * 10 + u1;
+      const bot = B * 100 + t2 * 10 + C;
+      const sum = top + bot;
+      return {
+        id, topicId: 't2', subtopicId: sub.id, level: 'Fourth Level', source: 'Generated ★',
+        prompt: `Find the missing digits <strong>A, B, C</strong> (separated by commas) in this chimney addition:<br><pre class="chimney-grid bg-slate-100 p-2.5 rounded-lg inline-block mt-1">   ${d1}  [A]  ${u1}\n+ [B]  ${t2}   [C]\n────────────\n   ${Math.floor(sum/100)}   ${Math.floor((sum%100)/10)}   ${sum%10}</pre>`,
+        placeholder: 'A, B, C',
+        answer: `${A}, ${B}, ${C}`,
+        accepted: [`${A},${B},${C}`],
+        isListOrder: true,
+        solution: `Units: ${u1} + C = ${sum%10} → <strong>C = ${C}</strong>. Tens: A + ${t2} = ${Math.floor((sum%100)/10)} → <strong>A = ${A}</strong>. Hundreds: ${d1} + B = ${Math.floor(sum/100)} → <strong>B = ${B}</strong>.`
+      };
+    }
+    case 't3_s1': {
+      const a = chosenLevel === 'Second Level' ? randInt(215, 985) : randInt(1450, 8950);
+      const b = randInt(3, 9);
+      const ans = a * b;
+      return {
+        id, topicId: 't3', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `Multiply using a chimney sum: <strong>${fmtNum(a)} × ${b}</strong>`,
+        placeholder: 'Enter answer',
+        answer: fmtNum(ans),
+        accepted: [String(ans), fmtNum(ans)],
+        solution: `<pre class="chimney-grid bg-slate-100 p-2.5 rounded-lg inline-block">  ${fmtNum(a)}\n×     ${b}\n───────\n  ${fmtNum(ans)}</pre>`
+      };
+    }
+    case 't3_s2': {
+      const div = randInt(3, 9);
+      const quot = chosenLevel === 'Second Level' ? randInt(125, 895) : randInt(1240, 6850);
+      const dividend = div * quot;
+      return {
+        id, topicId: 't3', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `Divide using a Bus Stop sum: <strong>${fmtNum(dividend)} ÷ ${div}</strong>`,
+        placeholder: 'Enter answer',
+        answer: fmtNum(quot),
+        accepted: [String(quot), fmtNum(quot)],
+        solution: `Using Bus Stop division: ${fmtNum(dividend)} ÷ ${div} = <strong>${fmtNum(quot)}</strong>.`
+      };
+    }
+    case 't3_s3': {
+      const people = randInt(4, 9);
+      const each = randInt(245, 980);
+      const total = people * each;
+      return {
+        id, topicId: 't3', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `A charity raffle prize of <strong>£${fmtNum(total)}</strong> is shared equally among <strong>${people}</strong> winners. How much does each person receive?`,
+        placeholder: 'e.g. £450',
+        answer: `£${fmtNum(each)}`,
+        accepted: [String(each), fmtNum(each), `£${each}`, `£${fmtNum(each)}`],
+        solution: `Bus Stop division: £${fmtNum(total)} ÷ ${people} = <strong>£${fmtNum(each)}</strong>.`
+      };
+    }
+    case 't3_s4': {
+      const a = randInt(34, 185);
+      const b = randInt(23, 48);
+      const ans = a * b;
+      const r1 = a * (b % 10);
+      const r2 = a * Math.floor(b / 10) * 10;
+      return {
+        id, topicId: 't3', subtopicId: sub.id, level: 'Fourth Level', source: 'Generated ★',
+        prompt: `Long Multiplication (use a 2-row chimney sum with a zero placeholder): <strong>${a} × ${b}</strong>`,
+        placeholder: 'Enter answer',
+        answer: fmtNum(ans),
+        accepted: [String(ans), fmtNum(ans)],
+        solution: `Row 1 (${a} × ${b%10}) = ${fmtNum(r1)}.<br>Row 2 (${a} × ${Math.floor(b/10)*10}) = ${fmtNum(r2)}.<br>Total: ${fmtNum(r1)} + ${fmtNum(r2)} = <strong>${fmtNum(ans)}</strong>.`
+      };
+    }
+    case 't4_s1': {
+      const a = randInt(12, 35), b = randInt(2, 6), c = randInt(3, 8), d = randInt(2, 9);
+      const ans = a - b * c + d;
+      return {
+        id, topicId: 't4', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `Evaluate using BODMAS: <strong>${a} − ${b} × ${c} + ${d}</strong>`,
+        placeholder: 'Enter number',
+        answer: String(ans),
+        accepted: [String(ans)],
+        solution: `Multiply first: ${b} × ${c} = ${b*c}.<br>Then left to right: ${a} − ${b*c} + ${d} = <strong>${ans}</strong>.`
+      };
+    }
+    case 't4_s2': {
+      const m = randInt(3, 8), x = randInt(12, 22), y = randInt(4, 9), d = randInt(2, 4);
+      const diff = x - y;
+      // Ensure divisible
+      const cleanX = y + d * randInt(2, 5);
+      const ans = (m * (cleanX - y)) / d;
+      return {
+        id, topicId: 't4', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `Evaluate using BODMAS: <strong>${m} × (${cleanX} − ${y}) ÷ ${d}</strong>`,
+        placeholder: 'Enter number',
+        answer: String(ans),
+        accepted: [String(ans)],
+        solution: `Brackets first: (${cleanX} − ${y}) = ${cleanX - y}.<br>Then left to right: ${m} × ${cleanX - y} ÷ ${d} = <strong>${ans}</strong>.`
+      };
+    }
+    case 't4_s3': {
+      const a = randInt(2, 6), b = randInt(3, 7), c = randInt(3, 6);
+      const target = (a + b) * c;
+      return {
+        id, topicId: 't4', subtopicId: sub.id, level: 'Fourth Level', source: 'Generated ★',
+        prompt: `Insert one pair of brackets into <strong>${a} + ${b} × ${c} = ${target}</strong> to make it true.`,
+        placeholder: `(${a} + ${b}) × ${c} = ${target}`,
+        answer: `(${a} + ${b}) × ${c} = ${target}`,
+        accepted: [`(${a}+${b})*${c}=${target}`, `(${a}+${b})×${c}=${target}`, `(${a}+${b})x${c}=${target}`, `(${a}+${b})*${c}`, `(${a}+${b})×${c}`],
+        solution: `<strong>(${a} + ${b}) × ${c}</strong> = ${a+b} × ${c} = ${target}.`
+      };
+    }
+    case 't5_s1': {
+      const types = [
+        { deg: randInt(18, 82), name: 'Acute' },
+        { deg: 90, name: 'Right' },
+        { deg: randInt(98, 172), name: 'Obtuse' },
+        { deg: 180, name: 'Straight' },
+        { deg: randInt(195, 340), name: 'Reflex' }
+      ];
+      const t = pick(types);
+      return {
+        id, topicId: 't5', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `Classify this angle (Acute, Right, Obtuse, Straight, or Reflex): <strong>${t.deg}°</strong>` + renderAngleSVG(t.deg),
+        placeholder: 'e.g. Obtuse',
+        answer: t.name,
+        accepted: [t.name.toLowerCase(), `${t.name.toLowerCase()} angle`],
+        solution: `${t.deg}° is a <strong>${t.name}</strong> angle.`
+      };
+    }
+    case 't5_s2': {
+      const mode = pick(['comp', 'supp', 'full']);
+      if (mode === 'comp') {
+        const a = randInt(18, 72);
+        return {
+          id, topicId: 't5', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+          prompt: `Two angles are complementary (add to 90°). One angle is <strong>${a}°</strong>. Calculate the other angle.`,
+          placeholder: 'e.g. 55°',
+          answer: `${90 - a}°`,
+          accepted: [String(90 - a), `${90 - a}°`],
+          solution: `90° − ${a}° = <strong>${90 - a}°</strong>.`
+        };
+      } else if (mode === 'supp') {
+        const a = randInt(35, 145);
+        return {
+          id, topicId: 't5', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+          prompt: `Two angles lie on a straight line (180°). One measures <strong>${a}°</strong>. Calculate the other angle.`,
+          placeholder: 'e.g. 115°',
+          answer: `${180 - a}°`,
+          accepted: [String(180 - a), `${180 - a}°`],
+          solution: `180° − ${a}° = <strong>${180 - a}°</strong>.`
+        };
+      } else {
+        const a = randInt(80, 150), b = randInt(75, 140);
+        const c = 360 - a - b;
+        return {
+          id, topicId: 't5', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+          prompt: `Three angles meet at a full turn (360°). Two angles are <strong>${a}°</strong> and <strong>${b}°</strong>. Find the third angle.`,
+          placeholder: 'e.g. 100°',
+          answer: `${c}°`,
+          accepted: [String(c), `${c}°`],
+          solution: `360° − (${a}° + ${b}°) = 360° − ${a+b}° = <strong>${c}°</strong>.`
+        };
+      }
+    }
+    case 't5_s3': {
+      const top = randInt(2, 12) * 10; // even so base is integer
+      const base = (180 - top) / 2;
+      return {
+        id, topicId: 't5', subtopicId: sub.id, level: 'Fourth Level', source: 'Generated ★',
+        prompt: `An isosceles triangle has a top angle of <strong>${top}°</strong>. Calculate the size of each of the two equal base angles.`,
+        placeholder: 'e.g. 70°',
+        answer: `${base}°`,
+        accepted: [String(base), `${base}°`],
+        solution: `(180° − ${top}°) ÷ 2 = ${180 - top}° ÷ 2 = <strong>${base}°</strong>.`
+      };
+    }
+    case 't5_s4': {
+      const dirs = ['North', 'North-East', 'East', 'South-East', 'South', 'South-West', 'West', 'North-West'];
+      const startIdx = randInt(0, 7);
+      const steps = pick([1, 2, 3, 4]);
+      const dirTurn = pick(['clockwise', 'anti-clockwise']);
+      const deg = steps * 45;
+      const endIdx = dirTurn === 'clockwise' ? (startIdx + steps) % 8 : (startIdx - steps + 8) % 8;
+      return {
+        id, topicId: 't5', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+        prompt: `You are facing <strong>${dirs[startIdx]}</strong> and turn <strong>${deg}° ${dirTurn}</strong>. Which compass direction are you facing now?`,
+        placeholder: 'e.g. South-East',
+        answer: dirs[endIdx],
+        accepted: [dirs[endIdx].toLowerCase(), dirs[endIdx].toLowerCase().replace('-', ' ')],
+        solution: `${deg}° is ${steps} eighth-turn(s) (45° each) ${dirTurn} from ${dirs[startIdx]} → <strong>${dirs[endIdx]}</strong>.`
+      };
+    }
+    case 't6_s1': {
+      const d = randInt(1, 8);
+      const a = randInt(1, 8), b = randInt(1, 8);
+      const list = [
+        Number(`${d}.0${a}${b}`),
+        Number(`${d}.${a}0${b}`),
+        Number(`${d}.${a}${b}`),
+        Number(`${d}.${a + 1}`)
+      ];
+      const sorted = [...list].sort((x, y) => x - y);
+      return {
+        id, topicId: 't6', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `Write these decimals in ascending order (smallest to largest), separated by commas:<br><strong>${list[2]}, &nbsp; ${list[0]}, &nbsp; ${list[3]}, &nbsp; ${list[1]}</strong>`,
+        placeholder: 'smallest, ..., largest',
+        answer: sorted.join(', '),
+        accepted: [sorted.join(',')],
+        isListOrder: true,
+        solution: `Comparing thousandths: <strong>${sorted.join(' &lt; ')}</strong>.`
+      };
+    }
+    case 't6_s2': {
+      const dp = chosenLevel === 'Fourth Level' ? 3 : 2;
+      const raw = (randInt(1250, 19850) / 10000).toFixed(dp + 1);
+      const rounded = Number(raw).toFixed(dp);
+      return {
+        id, topicId: 't6', subtopicId: sub.id, level: chosenLevel, source: 'Generated' + (dp === 3 ? ' ★' : ''),
+        prompt: `Round <strong>${raw}</strong> to <strong>${dp} decimal places</strong>.`,
+        placeholder: `e.g. ${rounded}`,
+        answer: rounded,
+        accepted: [rounded, String(Number(rounded))],
+        solution: `Looking at digit ${dp + 1} after the point gives <strong>${rounded}</strong>.`
+      };
+    }
+    case 't6_s3': {
+      const isMul = Math.random() > 0.5;
+      if (isMul) {
+        const a = (randInt(315, 1895) / 100).toFixed(2);
+        const b = randInt(3, 8);
+        const ans = (Number(a) * b).toFixed(2);
+        return {
+          id, topicId: 't6', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+          prompt: `Calculate: <strong>${a} × ${b}</strong>`,
+          placeholder: 'e.g. 24.60',
+          answer: ans,
+          accepted: [ans, String(Number(ans))],
+          solution: `Chimney multiplication keeping 2 decimal places: ${a} × ${b} = <strong>${ans}</strong>.`
+        };
+      } else {
+        const div = randInt(3, 8);
+        const q = (randInt(215, 985) / 100).toFixed(2);
+        const total = (Number(q) * div).toFixed(2);
+        return {
+          id, topicId: 't6', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+          prompt: `Calculate using a Bus Stop sum: <strong>${total} ÷ ${div}</strong>`,
+          placeholder: 'e.g. 6.45',
+          answer: q,
+          accepted: [q, String(Number(q))],
+          solution: `Keep the decimal point lined up above the bus stop: ${total} ÷ ${div} = <strong>${q}</strong>.`
+        };
+      }
+    }
+    case 't6_s4': {
+      const qty = pick([10, 12, 15, 20]);
+      const cost = randInt(6, 14) * 10;
+      const sellEach = (cost / qty) + pick([2.5, 3.5, 4.0, -1.5]);
+      const totalSales = qty * sellEach;
+      const diff = Math.abs(totalSales - cost).toFixed(2);
+      const isProfit = totalSales > cost;
+      const verdict = `${isProfit ? 'Profit' : 'Loss'} of £${diff}`;
+      return {
+        id, topicId: 't6', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `A stallholder buys <strong>${qty}</strong> hoodies for <strong>£${cost.toFixed(2)}</strong> in total and sells all ${qty} for <strong>£${sellEach.toFixed(2)} each</strong>. State whether they make a profit or a loss, and by how much.`,
+        placeholder: 'e.g. Profit of £40.00',
+        answer: verdict,
+        accepted: [
+          `${isProfit ? 'profit' : 'loss'} of £${diff}`,
+          `${isProfit ? 'profit' : 'loss'} of £${Number(diff)}`,
+          `${isProfit ? 'profit' : 'loss'} £${diff}`,
+          `${isProfit ? 'profit' : 'loss'} £${Number(diff)}`
+        ],
+        solution: `Total sales = ${qty} × £${sellEach.toFixed(2)} = £${totalSales.toFixed(2)}.<br>Difference from £${cost.toFixed(2)} = <strong>${verdict}</strong>.`
+      };
+    }
+    case 't7_s1': {
+      const pow = pick([10, 100, 1000]);
+      const isMul = Math.random() > 0.45;
+      if (isMul) {
+        const base = Number((randInt(12, 850) / 100).toFixed(2));
+        const ans = Number((base * pow).toPrecision(10));
+        return {
+          id, topicId: 't7', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+          prompt: `Calculate: <strong>${base} × ${fmtNum(pow)}</strong>`,
+          placeholder: 'Enter answer',
+          answer: fmtNum(ans),
+          accepted: [String(ans), fmtNum(ans)],
+          solution: `Shift digits ${String(pow).length - 1} place(s) LEFT: ${base} × ${fmtNum(pow)} = <strong>${fmtNum(ans)}</strong>.`
+        };
+      } else {
+        const base = randInt(14, 960) * 10;
+        const ans = base / pow;
+        return {
+          id, topicId: 't7', subtopicId: sub.id, level: chosenLevel, source: 'Generated',
+          prompt: `Calculate: <strong>${fmtNum(base)} ÷ ${fmtNum(pow)}</strong>`,
+          placeholder: 'Enter answer',
+          answer: String(ans),
+          accepted: [String(ans)],
+          solution: `Shift digits ${String(pow).length - 1} place(s) RIGHT: ${fmtNum(base)} ÷ ${fmtNum(pow)} = <strong>${ans}</strong>.`
+        };
+      }
+    }
+    case 't7_s2': {
+      const isMul = Math.random() > 0.45;
+      const digit = randInt(2, 6);
+      const pow = pick([10, 100, 1000]);
+      const mult = digit * pow;
+      if (isMul) {
+        const a = randInt(12, 45);
+        const s1 = a * digit;
+        const s2 = s1 * pow;
+        return {
+          id, topicId: 't7', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+          prompt: `Use the <strong>Two-Stage Method</strong> to calculate: <strong>${a} × ${fmtNum(mult)}</strong>`,
+          placeholder: 'Enter final answer',
+          answer: fmtNum(s2),
+          accepted: [String(s2), fmtNum(s2)],
+          solution: `<strong>Step 1:</strong> ${a} × ${digit} = ${fmtNum(s1)}<br><strong>Step 2:</strong> ${fmtNum(s1)} × ${fmtNum(pow)} = <strong>${fmtNum(s2)}</strong>`
+        };
+      } else {
+        const q = randInt(4, 24);
+        const dividend = q * mult;
+        const s1 = dividend / pow;
+        const s2 = s1 / digit;
+        return {
+          id, topicId: 't7', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+          prompt: `Use the <strong>Two-Stage Method</strong> to calculate: <strong>${fmtNum(dividend)} ÷ ${fmtNum(mult)}</strong>`,
+          placeholder: 'Enter final answer',
+          answer: String(s2),
+          accepted: [String(s2)],
+          solution: `<strong>Step 1:</strong> ${fmtNum(dividend)} ÷ ${fmtNum(pow)} = ${fmtNum(s1)}<br><strong>Step 2:</strong> ${fmtNum(s1)} ÷ ${digit} = <strong>${s2}</strong>`
+        };
+      }
+    }
+    case 't8_s1': {
+      const p1 = { x: randInt(1, 5), y: randInt(1, 5), label: 'P' };
+      const p2 = { x: randInt(-5, -1), y: randInt(1, 5), label: 'Q' };
+      const p3 = { x: randInt(-5, -1), y: randInt(-5, -1), label: 'R' };
+      const p4 = { x: randInt(1, 5), y: randInt(-5, -1), label: 'S' };
+      const target = pick([p1, p2, p3, p4]);
+      return {
+        id, topicId: 't8', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `Look at the four-quadrant grid below (all points sit on grid-line intersections). What are the coordinates of point <strong>${target.label}</strong>?` +
+          renderCartesianSVG({ min: -5, max: 5, points: [p1, p2, p3, p4] }),
+        placeholder: '(x, y)',
+        answer: `(${target.x}, ${target.y})`,
+        accepted: [`(${target.x},${target.y})`, `${target.x},${target.y}`],
+        solution: `Along the x-axis to ${target.x}, then up/down the y-axis to ${target.y} → <strong>(${target.x}, ${target.y})</strong>.`
+      };
+    }
+    case 't8_s2': {
+      const x1 = randInt(-4, 0), x2 = x1 + pick([4, 6]);
+      const y1 = randInt(-4, 0), y2 = y1 + pick([4, 6]);
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+      return {
+        id, topicId: 't8', subtopicId: sub.id, level: 'Third Level', source: 'Generated',
+        prompt: `Plot <strong>A(${x1}, ${y1}), B(${x2}, ${y1}), C(${x2}, ${y2}), and D(${x1}, ${y2})</strong> on the grid intersections below. Find the coordinates of the <strong>centre</strong> of shape ABCD:` +
+          renderCartesianSVG({ min: -5, max: 5, interactive: true, qId: id }),
+        placeholder: '(x, y)',
+        answer: `(${cx}, ${cy})`,
+        accepted: [`(${cx},${cy})`, `${cx},${cy}`],
+        solution: `Midpoint of x: (${x1} + ${x2}) ÷ 2 = ${cx}. Midpoint of y: (${y1} + ${y2}) ÷ 2 = ${cy} → <strong>(${cx}, ${cy})</strong>.`
+      };
+    }
+    case 't8_s3': {
+      const px = randInt(-5, -1), py = randInt(1, 5);
+      const axis = pick(['y-axis', 'x-axis']);
+      const rx = axis === 'y-axis' ? -px : px;
+      const ry = axis === 'x-axis' ? -py : py;
+      return {
+        id, topicId: 't8', subtopicId: sub.id, level: 'Fourth Level', source: 'Generated ★',
+        prompt: `If you reflect the point <strong>P(${px}, ${py})</strong> across the <strong>${axis}</strong>, what are the coordinates of its new image?`,
+        placeholder: '(x, y)',
+        answer: `(${rx}, ${ry})`,
+        accepted: [`(${rx},${ry})`, `${rx},${ry}`],
+        solution: `Reflecting (${px}, ${py}) across the ${axis} gives <strong>(${rx}, ${ry})</strong>.`
+      };
+    }
+    case 't8_s4':
+    default: {
+      const shapes = [
+        { name: 'Square', lines: '4' },
+        { name: 'Rectangle (non-square)', lines: '2' },
+        { name: 'Equilateral Triangle', lines: '3' },
+        { name: 'Isosceles Triangle', lines: '1' },
+        { name: 'Regular Pentagon', lines: '5' },
+        { name: 'Parallelogram (non-rectangular)', lines: '0' },
+        { name: 'Kite', lines: '1' }
+      ];
+      const sh = pick(shapes);
+      return {
+        id, topicId: 't8', subtopicId: 't8_s4', level: chosenLevel, source: 'Generated',
+        prompt: `How many lines of symmetry does a <strong>${sh.name}</strong> have?`,
+        placeholder: 'Enter number',
+        answer: sh.lines,
+        accepted: [sh.lines],
+        solution: `A ${sh.name} has <strong>${sh.lines}</strong> line(s) of symmetry.`
+      };
+    }
+  }
+}
+
+// ============================================================================
+// 5. STATE MANAGEMENT & LOCAL STORAGE
+// ============================================================================
+let state = {
+  mode: 'bank',
+  selectedTopic: 'ALL',
+  selectedSubtopic: 'ALL',
+  bgeFilter: 'ALL',
+  statusFilter: 'ALL',
+  progress: {}, // { qId: { status: 'correct'|'incorrect', userAnswer: string } }
+  streak: 0,
+  generatedQuestions: []
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('portree_s1_maths_v1');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state.progress = parsed.progress || {};
+      state.streak = parsed.streak || 0;
+      if (Array.isArray(parsed.generatedQuestions)) {
+        state.generatedQuestions = parsed.generatedQuestions;
+        QUESTION_BANK = [...QUESTION_BANK, ...state.generatedQuestions];
+      }
+    }
+  } catch (e) {
+    console.warn('Could not load saved progress', e);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('portree_s1_maths_v1', JSON.stringify({
+      progress: state.progress,
+      streak: state.streak,
+      generatedQuestions: state.generatedQuestions.slice(-150) // cap stored generated items
+    }));
+  } catch (e) {
+    console.warn('Could not save progress', e);
+  }
+}
+
+// ============================================================================
+// 6. ANSWER NORMALISATION & FLEXIBLE CHECKING
+// ============================================================================
+function normalizeAnswer(str, isListOrder = false) {
+  let s = String(str || '').trim().toLowerCase();
+  s = s.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
+  if (isListOrder) {
+    // Remove thousand commas inside numbers like 124,800 -> 124800 while keeping list separators
+    s = s.replace(/(\d),(\d{3})/g, '$1$2');
+    s = s.replace(/\s*,\s*/g, ',');
+    return s;
+  }
+  s = s.replace(/\s+/g, '');
+  return s;
+}
+
+function checkUserAnswer(q, rawInput) {
+  const userNorm = normalizeAnswer(rawInput, q.isListOrder);
+  if (!userNorm) return false;
+  return q.accepted.some(acc => normalizeAnswer(acc, q.isListOrder) === userNorm);
+}
+
+// ============================================================================
+// 7. UI RENDERING: SIDEBAR, REMINDERS, QUESTION CARDS
+// ============================================================================
+function renderSidebar() {
+  const tree = document.getElementById('topicTree');
+  tree.innerHTML = '';
+
+  CURRICULUM.forEach(topic => {
+    const isTopicSelected = state.selectedTopic === topic.id;
+    const topicQs = QUESTION_BANK.filter(q => q.topicId === topic.id);
+    const masteredCount = topicQs.filter(q => state.progress[q.id]?.status === 'correct').length;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'rounded-xl overflow-hidden border ' + (isTopicSelected ? 'border-teal bg-teal-light/30' : 'border-slate-200 bg-white');
+
+    const btn = document.createElement('button');
+    btn.className = 'w-full text-left px-3 py-2.5 flex items-center justify-between text-sm font-bold transition ' +
+      (isTopicSelected ? 'text-navy bg-teal-light/60' : 'text-slate-700 hover:bg-slate-50');
+    btn.onclick = () => selectTopic(topic.id, 'ALL');
+    btn.innerHTML = `
+      <span class="truncate pr-2">${topic.shortTitle}</span>
+      <span class="text-xs px-2 py-0.5 rounded-full ${masteredCount === topicQs.length && topicQs.length > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+        ${masteredCount}/${topicQs.length}
+      </span>
+    `;
+    wrapper.appendChild(btn);
+
+    if (isTopicSelected) {
+      const subList = document.createElement('div');
+      subList.className = 'px-2 pb-2 pt-1 space-y-1 bg-white border-t border-slate-100';
+      topic.subtopics.forEach(sub => {
+        const isSubSelected = state.selectedSubtopic === sub.id;
+        const sBtn = document.createElement('button');
+        sBtn.className = 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center justify-between ' +
+          (isSubSelected ? 'bg-navy text-white font-semibold' : 'text-slate-600 hover:bg-slate-100');
+        sBtn.onclick = (e) => {
+          e.stopPropagation();
+          selectTopic(topic.id, sub.id);
+        };
+        const levelDots = sub.levels.map(l => {
+          const color = l === 'Second Level' ? 'bg-emerald-500' : l === 'Third Level' ? 'bg-sky-500' : 'bg-amber-500';
+          return `<span class="w-1.5 h-1.5 rounded-full ${color}" title="${l}"></span>`;
+        }).join('');
+        sBtn.innerHTML = `
+          <span class="truncate pr-1.5">• ${sub.name}</span>
+          <span class="flex items-center gap-0.5 shrink-0">${levelDots}</span>
+        `;
+        subList.appendChild(sBtn);
+      });
+      wrapper.appendChild(subList);
+    }
+
+    tree.appendChild(wrapper);
+  });
+
+  document.getElementById('badge-ALL').textContent = QUESTION_BANK.length;
+}
+
+function getLevelBadgeHTML(level) {
+  if (level === 'Second Level') {
+    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">2nd Level • Core</span>`;
+  } else if (level === 'Third Level') {
+    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">3rd Level • S1 Standard</span>`;
+  } else {
+    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">4th Level • ★ Extension</span>`;
+  }
+}
+
+function renderReminders() {
+  const titleEl = document.getElementById('reminderTitle');
+  const listEl = document.getElementById('reminderList');
+
+  if (state.selectedTopic === 'ALL') {
+    titleEl.textContent = 'PHS S1 Block Test — Golden Rules & Strategies';
+    listEl.innerHTML = `
+      <li>• <strong>Show your working:</strong> Always lay out chimney sums, bus stop sums, and Two-Stage calculations clearly.</li>
+      <li>• <strong>Two-Stage Method (Mandatory):</strong> For multiples of 10, 100, 1000 (e.g. 24 × 30), do NOT use chimney sums—split into two steps!</li>
+      <li>• <strong>Coordinates (x, y):</strong> Always go "along the corridor (x), then up/down the stairs (y)". Points sit on line intersections.</li>
+    `;
+  } else {
+    const topic = CURRICULUM.find(t => t.id === state.selectedTopic);
+    titleEl.textContent = `Key Reminders: ${topic.title}`;
+    listEl.innerHTML = topic.reminders.map(r => `<li>• ${r}</li>`).join('');
+  }
+}
+
+function getFilteredQuestions() {
+  const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  return QUESTION_BANK.filter(q => {
+    if (state.selectedTopic !== 'ALL' && q.topicId !== state.selectedTopic) return false;
+    if (state.selectedSubtopic !== 'ALL' && q.subtopicId !== state.selectedSubtopic) return false;
+    if (state.bgeFilter !== 'ALL' && q.level !== state.bgeFilter) return false;
+
+    const prog = state.progress[q.id];
+    if (state.statusFilter === 'UNANSWERED' && prog) return false;
+    if (state.statusFilter === 'CORRECT' && prog?.status !== 'correct') return false;
+    if (state.statusFilter === 'REVIEW' && prog?.status !== 'incorrect') return false;
+
+    if (query) {
+      const plain = q.prompt.replace(/<[^>]*>/g, '').toLowerCase();
+      if (!plain.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  const allTopicFiltered = QUESTION_BANK.filter(q => {
+    if (state.selectedTopic !== 'ALL' && q.topicId !== state.selectedTopic) return false;
+    if (state.selectedSubtopic !== 'ALL' && q.subtopicId !== state.selectedSubtopic) return false;
+    if (state.bgeFilter !== 'ALL' && q.level !== state.bgeFilter) return false;
+    return true;
+  });
+
+  // Update status counts
+  document.getElementById('countAll').textContent = allTopicFiltered.length;
+  document.getElementById('countUnanswered').textContent = allTopicFiltered.filter(q => !state.progress[q.id]).length;
+  document.getElementById('countCorrect').textContent = allTopicFiltered.filter(q => state.progress[q.id]?.status === 'correct').length;
+  document.getElementById('countReview').textContent = allTopicFiltered.filter(q => state.progress[q.id]?.status === 'incorrect').length;
+
+  const filtered = getFilteredQuestions();
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-sm">
+        <p class="text-slate-600 font-semibold text-base">No questions match this exact filter.</p>
+        <p class="text-sm text-slate-400 mt-1">Click below to generate fresh questions for this selection!</p>
+        <button onclick="generateBatch(5)" class="mt-4 px-5 py-2.5 rounded-xl bg-teal text-white font-bold text-sm hover:bg-teal-dark transition">
+          + Generate 5 New Questions
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map((q, index) => {
+    const topicObj = CURRICULUM.find(t => t.id === q.topicId);
+    const subObj = topicObj?.subtopics.find(s => s.id === q.subtopicId);
+    const prog = state.progress[q.id];
+    const borderClass = prog?.status === 'correct'
+      ? 'border-emerald-400 ring-1 ring-emerald-100'
+      : prog?.status === 'incorrect'
+        ? 'border-rose-300'
+        : 'border-slate-200';
+
+    return `
+      <div class="bg-white rounded-2xl p-5 shadow-sm border ${borderClass} print-break transition" id="card-${q.id}">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-navy text-white text-xs font-bold flex items-center justify-center">Q${index + 1}</span>
+            ${getLevelBadgeHTML(q.level)}
+            <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">${subObj ? subObj.name : ''}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded ${q.source.includes('Generated') ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600'}">
+              ${q.source}
+            </span>
+            ${prog?.status === 'correct' ? '<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">✓ Mastered</span>' : ''}
+            ${prog?.status === 'incorrect' ? '<span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full">Needs Review</span>' : ''}
+          </div>
+        </div>
+
+        <div class="text-slate-800 text-base leading-relaxed mb-4">
+          ${q.prompt}
+        </div>
+
+        <!-- Answer Input Row -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 no-print">
+          <input
+            type="text"
+            id="input-${q.id}"
+            value="${prog?.userAnswer ? prog.userAnswer.replace(/"/g, '&quot;') : ''}"
+            placeholder="${q.placeholder || 'Type your answer...'}"
+            onkeydown="if(event.key==='Enter') submitAnswer('${q.id}')"
+            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20"
+          />
+          <button onclick="submitAnswer('${q.id}')" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm transition shadow-sm">
+            Check Answer
+          </button>
+          <button onclick="toggleSolution('${q.id}')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+            Worked Solution
+          </button>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-${q.id}" class="${prog ? '' : 'hidden'} mt-3 p-3 rounded-xl text-sm font-medium ${prog?.status === 'correct' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+          ${prog?.status === 'correct'
+            ? `🎉 <strong>Correct!</strong> Well done — the answer is <strong>${q.answer}</strong>.`
+            : prog?.status === 'incorrect'
+              ? `❌ <strong>Not quite.</strong> You entered <code>${prog.userAnswer}</code>. Check the worked solution below and try again!`
+              : ''}
+        </div>
+
+        <!-- Worked Solution Box -->
+        <div id="solution-${q.id}" class="hidden mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700">
+          <div class="font-bold text-navy mb-1">Step-by-Step Worked Solution:</div>
+          <div>${q.solution}</div>
+          <div class="mt-2 pt-2 border-t border-slate-200 text-xs font-bold text-teal">Final Answer: ${q.answer}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function submitAnswer(qId) {
+  const q = QUESTION_BANK.find(item => item.id === qId);
+  const inputEl = document.getElementById(`input-${qId}`);
+  if (!q || !inputEl) return;
+
+  const raw = inputEl.value.trim();
+  if (!raw) return;
+
+  const isCorrect = checkUserAnswer(q, raw);
+  state.progress[qId] = {
+    status: isCorrect ? 'correct' : 'incorrect',
+    userAnswer: raw
+  };
+
+  if (isCorrect) {
+    state.streak += 1;
+  } else {
+    state.streak = 0;
+  }
+
+  saveState();
+  updateHeaderStats();
+  renderSidebar();
+  renderQuestions();
+
+  // Keep solution visible if incorrect
+  if (!isCorrect) {
+    const solEl = document.getElementById(`solution-${qId}`);
+    if (solEl) solEl.classList.remove('hidden');
+  }
+}
+
+function toggleSolution(qId) {
+  const el = document.getElementById(`solution-${qId}`);
+  if (el) el.classList.toggle('hidden');
+}
+
+function generateBatch(count) {
+  const newItems = [];
+  for (let i = 0; i < count; i++) {
+    newItems.push(createProceduralQuestion(state.selectedTopic, state.selectedSubtopic, state.bgeFilter));
+  }
+  QUESTION_BANK = [...newItems, ...QUESTION_BANK];
+  state.generatedQuestions = [...newItems, ...state.generatedQuestions];
+  saveState();
+  renderSidebar();
+  renderQuestions();
+}
+
+// ============================================================================
+// 8. NAVIGATION, FILTERS & HEADER STATS
+// ============================================================================
+function selectTopic(topicId, subtopicId) {
+  state.selectedTopic = topicId;
+  state.selectedSubtopic = subtopicId;
+
+  const btnAll = document.getElementById('topic-btn-ALL');
+  btnAll.className = topicId === 'ALL'
+    ? 'w-full text-left px-3 py-2.5 rounded-xl font-bold text-sm mb-2 flex items-center justify-between bg-navy text-white shadow-sm'
+    : 'w-full text-left px-3 py-2.5 rounded-xl font-bold text-sm mb-2 flex items-center justify-between bg-navy-50 text-navy border border-navy/20 hover:bg-slate-100';
+
+  if (topicId === 'ALL') {
+    document.getElementById('crumbTopic').textContent = 'All Topics';
+    document.getElementById('crumbSubtopic').textContent = 'All Subtopics';
+    document.getElementById('viewTitle').textContent = 'Complete S1 Revision Database';
+  } else {
+    const t = CURRICULUM.find(item => item.id === topicId);
+    document.getElementById('crumbTopic').textContent = t.shortTitle;
+    if (subtopicId === 'ALL') {
+      document.getElementById('crumbSubtopic').textContent = 'All Subtopics';
+      document.getElementById('viewTitle').textContent = t.title;
+    } else {
+      const s = t.subtopics.find(item => item.id === subtopicId);
+      document.getElementById('crumbSubtopic').textContent = s.name;
+      document.getElementById('viewTitle').textContent = s.name;
+    }
+  }
+
+  closeMobileSidebar();
+  renderSidebar();
+  renderReminders();
+  renderQuestions();
+}
+
+function setBgeFilter(level) {
+  state.bgeFilter = level;
+  document.getElementById('crumbBge').textContent = level === 'ALL' ? 'All BGE Levels' : level;
+  document.querySelectorAll('.bge-btn').forEach(btn => {
+    const isMatch = btn.getAttribute('data-bge') === level;
+    btn.className = isMatch
+      ? 'bge-btn py-1.5 px-2 rounded-lg bg-navy text-white font-semibold transition flex items-center justify-center gap-1 ' + (level === 'ALL' || level === 'Fourth Level' ? 'col-span-2' : '')
+      : 'bge-btn py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-teal transition flex items-center justify-center gap-1 ' + (btn.getAttribute('data-bge') === 'ALL' || btn.getAttribute('data-bge') === 'Fourth Level' ? 'col-span-2' : '');
+  });
+  renderQuestions();
+}
+
+function setStatusFilter(status) {
+  state.statusFilter = status;
+  document.querySelectorAll('.status-btn').forEach(btn => {
+    const active = btn.getAttribute('data-status') === status;
+    btn.className = active
+      ? 'status-btn px-3 py-1.5 rounded-lg bg-navy text-white'
+      : 'status-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
+  });
+  renderQuestions();
+}
+
+function toggleReminderBody() {
+  const list = document.getElementById('reminderList');
+  const txt = document.getElementById('reminderToggleText');
+  const isHidden = list.classList.toggle('hidden');
+  txt.textContent = isHidden ? 'Show' : 'Hide';
+}
+
+function updateHeaderStats() {
+  const entries = Object.values(state.progress);
+  const solved = entries.filter(e => e.status === 'correct').length;
+  const totalAttempts = entries.length;
+  const acc = totalAttempts > 0 ? Math.round((solved / totalAttempts) * 100) + '%' : '—';
+
+  document.getElementById('statSolved').textContent = solved;
+  document.getElementById('statAccuracy').textContent = acc;
+  document.getElementById('statStreak').textContent = `${state.streak} 🔥`;
+}
+
+function switchMode(mode) {
+  state.mode = mode;
+  ['bank', 'infinite', 'test'].forEach(m => {
+    document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode);
+    const tab = document.getElementById(`tab-${m}`);
+    tab.className = m === mode
+      ? 'px-3 py-1.5 rounded-lg bg-teal text-white shadow transition'
+      : 'px-3 py-1.5 rounded-lg text-slate-200 hover:text-white transition';
+  });
+
+  if (mode === 'infinite') {
+    initInfiniteDrill();
+  } else if (mode === 'test' && !currentTestData) {
+    startPracticeTest('A');
+  }
+}
+
+// ============================================================================
+// 9. INFINITE DRILL MODE
+// ============================================================================
+let currentDrillQ = null;
+
+function initInfiniteDrill() {
+  const sel = document.getElementById('drillTopicSelect');
+  if (sel.options.length === 0) {
+    sel.innerHTML = `<option value="ALL">All 8 Topics (Mixed)</option>` +
+      CURRICULUM.map(t => `<option value="${t.id}">${t.title}</option>`).join('');
+  }
+  if (!currentDrillQ) nextDrillQuestion();
+}
+
+function nextDrillQuestion() {
+  const tId = document.getElementById('drillTopicSelect').value;
+  const bge = document.getElementById('drillBgeSelect').value;
+  currentDrillQ = createProceduralQuestion(tId, 'ALL', bge);
+  renderDrillCard(false, null);
+}
+
+function submitDrillAnswer() {
+  const inp = document.getElementById('drillInput');
+  if (!inp || !currentDrillQ) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  const ok = checkUserAnswer(currentDrillQ, val);
+  if (ok) state.streak += 1;
+  else state.streak = 0;
+  saveState();
+  updateHeaderStats();
+  renderDrillCard(true, ok, val);
+}
+
+function renderDrillCard(checked, isCorrect, userVal = '') {
+  const box = document.getElementById('drillCardContainer');
+  const tObj = CURRICULUM.find(t => t.id === currentDrillQ.topicId);
+  box.innerHTML = `
+    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          ${getLevelBadgeHTML(currentDrillQ.level)}
+          <span class="text-xs font-bold text-navy">${tObj ? tObj.title : ''}</span>
+        </div>
+        <span class="text-xs font-bold text-amber-600">Current Streak: ${state.streak} 🔥</span>
+      </div>
+
+      <div class="text-lg text-slate-800 leading-relaxed mb-5">
+        ${currentDrillQ.prompt}
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          id="drillInput"
+          value="${userVal.replace(/"/g, '&quot;')}"
+          placeholder="${currentDrillQ.placeholder || 'Type your answer...'}"
+          onkeydown="if(event.key==='Enter') submitDrillAnswer()"
+          class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-white text-base font-medium focus:outline-none focus:border-teal"
+        />
+        <button onclick="submitDrillAnswer()" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow transition">
+          Check Answer
+        </button>
+        <button onclick="nextDrillQuestion()" class="px-6 py-3 rounded-xl bg-teal hover:bg-teal-dark text-white font-bold text-sm shadow transition">
+          Next Question →
+        </button>
+      </div>
+
+      ${checked ? `
+        <div class="mt-4 p-4 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}">
+          <p class="font-bold text-base">${isCorrect ? '🎉 Spot on!' : '❌ Not quite right.'}</p>
+          <div class="mt-2 text-sm text-slate-700">${currentDrillQ.solution}</div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+// ============================================================================
+// 10. TIMED 40-MARK PRACTICE BLOCK TESTS (TEST A, TEST B, & RANDOM)
+// ============================================================================
+const STATIC_TESTS = {
+  A: [
+    { qnum: 1, marks: 2, prompt: '(a) Write <strong>408,065</strong> in words.<br>(b) Write <em>"seven hundred and twenty thousand, three hundred and nine"</em> in figures.', placeholder: 'e.g. 720,309', accepted: ['720309', '720,309'], scheme: '(a) Four hundred and eight thousand and sixty-five [1 mark]   (b) 720,309 [1 mark]' },
+    { qnum: 2, marks: 2, prompt: 'Put these numbers in order from smallest to largest:<br><strong>345,100, &nbsp; 354,010, &nbsp; 345,010, &nbsp; 354,100</strong>', placeholder: 'smallest, ..., largest', accepted: ['345010,345100,354010,354100'], isListOrder: true, scheme: '345,010, 345,100, 354,010, 354,100 [2 marks]' },
+    { qnum: 3, marks: 2, prompt: 'Round <strong>274,638</strong> to: (a) the nearest <strong>100</strong> and (b) the nearest <strong>10,000</strong> (separate by comma).', placeholder: 'nearest 100, nearest 10,000', accepted: ['274600,270000'], isListOrder: true, scheme: '(a) 274,600 [1 mark]   (b) 270,000 [1 mark]' },
+    { qnum: 4, marks: 4, prompt: 'Set out as chimney sums and calculate: (a) <strong>46,875 + 28,459</strong> and (b) <strong>82,410 − 35,765</strong> (separate by comma).', placeholder: 'ans (a), ans (b)', accepted: ['75334,46645'], isListOrder: true, scheme: '(a) 75,334 [2 marks]   (b) 46,645 [2 marks]' },
+    { qnum: 5, marks: 4, prompt: 'Calculate: (a) <strong>3,468 × 7</strong> (chimney sum) and (b) <strong>26,148 ÷ 6</strong> (bus stop sum) (separate by comma).', placeholder: 'ans (a), ans (b)', accepted: ['24276,4358'], isListOrder: true, scheme: '(a) 24,276 [2 marks]   (b) 4,358 [2 marks]' },
+    { qnum: 6, marks: 4, prompt: 'Evaluate using BODMAS: (a) <strong>25 − 3 × 6 + 4</strong> and (b) <strong>42 ÷ (9 − 2) × 3</strong> (separate by comma).', placeholder: 'ans (a), ans (b)', accepted: ['11,18'], isListOrder: true, scheme: '(a) 25 − 18 + 4 = 11 [2 marks]   (b) 42 ÷ 7 × 3 = 18 [2 marks]' },
+    { qnum: 7, marks: 4, prompt: '(a) State the type of angle measuring <strong>148°</strong>.<br>(b) Two angles lie on a straight line; one is <strong>64°</strong>. Find the other.<br>(c) A triangle has angles of <strong>45°</strong> and <strong>85°</strong>. Find the third angle.', placeholder: 'Obtuse, 116°, 50°', accepted: ['obtuse,116,50', 'obtuse,116°,50°'], isListOrder: true, scheme: '(a) Obtuse [1]   (b) 116° [1]   (c) 180 − (45 + 85) = 50° [2]' },
+    { qnum: 8, marks: 2, prompt: 'You are facing <strong>South-West</strong> and turn <strong>135° anti-clockwise</strong>. Which direction are you facing now?', placeholder: 'e.g. East', accepted: ['east'], scheme: 'South-West + 135° anti-clockwise = East [2 marks]' },
+    { qnum: 9, marks: 5, prompt: '(a) Round <strong>16.478</strong> to 2 d.p.<br>(b) Calculate: <strong>18.4 + 6.75</strong><br>(c) Calculate: <strong>24.30 − 9.68</strong>', placeholder: '16.48, 25.15, 14.62', accepted: ['16.48,25.15,14.62'], isListOrder: true, scheme: '(a) 16.48 [1]   (b) 25.15 [2]   (c) 14.62 [2]' },
+    { qnum: 10, marks: 3, prompt: 'A trader buys <strong>20</strong> concert T-shirts for <strong>£180.00</strong> in total and sells all 20 for <strong>£12.50 each</strong>. Does he make a profit or a loss, and by how much?', placeholder: 'e.g. Profit of £70.00', accepted: ['profitof£70', 'profitof£70.00', 'profit£70', 'profit£70.00'], scheme: 'Sales = 20 × £12.50 = £250.00 [1]; Profit [1] of £70.00 [1]' },
+    { qnum: 11, marks: 4, prompt: 'Use the <strong>Two-Stage Method</strong> to calculate: (a) <strong>28 × 300</strong> and (b) <strong>3,600 ÷ 40</strong> (separate by comma).', placeholder: 'ans (a), ans (b)', accepted: ['8400,90'], isListOrder: true, scheme: '(a) 28 × 3 = 84, 84 × 100 = 8,400 [2]   (b) 3,600 ÷ 10 = 360, 360 ÷ 4 = 90 [2]' },
+    { qnum: 12, marks: 4, prompt: '(a) A rectangle has vertices at <strong>A(1, 2), B(7, 2), C(7, 5), and D(1, 5)</strong>. Write down the coordinates of its centre.<br>(b) How many lines of symmetry does a <strong>regular hexagon</strong> have?', placeholder: '(4, 3.5); 6', accepted: ['(4,3.5);6', '(4,3.5),6'], scheme: '(a) (4, 3.5) [2 marks]   (b) 6 [2 marks]' }
+  ],
+  B: [
+    { qnum: 1, marks: 2, prompt: '(a) State the value of the digit <strong>6</strong> in <strong>562,904</strong>.<br>(b) Put these decimals in ascending order: <strong>0.72, 0.702, 0.072, 0.722</strong>', placeholder: '60,000; 0.072, 0.702, 0.72, 0.722', accepted: ['60000;0.072,0.702,0.72,0.722', '60,000;0.072,0.702,0.72,0.722'], scheme: '(a) 60,000 [1]   (b) 0.072, 0.702, 0.72, 0.722 [1]' },
+    { qnum: 2, marks: 2, prompt: 'Round <strong>685,492</strong> to: (a) the nearest <strong>1,000</strong> and (b) the nearest <strong>100,000</strong>.', placeholder: '685,000, 700,000', accepted: ['685000,700000'], isListOrder: true, scheme: '(a) 685,000 [1]   (b) 700,000 [1]' },
+    { qnum: 3, marks: 3, prompt: 'A concert venue has <strong>35,000</strong> seats. <strong>14,865</strong> tickets are sold on Monday and <strong>12,490</strong> on Tuesday. How many tickets remain unsold?', placeholder: 'Enter unsold tickets', accepted: ['7645', '7,645'], scheme: 'Sold = 27,355 [1]; Unsold = 35,000 − 27,355 = 7,645 [2]' },
+    { qnum: 4, marks: 4, prompt: 'Calculate: (a) <strong>15,840 × 8</strong> and (b) <strong>43,722 ÷ 9</strong>.', placeholder: '126,720, 4,858', accepted: ['126720,4858'], isListOrder: true, scheme: '(a) 126,720 [2]   (b) 4,858 [2]' },
+    { qnum: 5, marks: 3, prompt: '★ Extension: Use a long chimney sum to calculate <strong>64 × 37</strong>.', placeholder: 'Enter answer', accepted: ['2368', '2,368'], scheme: '64 × 7 = 448 [1], 64 × 30 = 1,920 [1], Total = 2,368 [1]' },
+    { qnum: 6, marks: 4, prompt: 'Evaluate using BODMAS: (a) <strong>5 + 4 × (11 − 6)</strong> and (b) <strong>36 − 24 ÷ 3 + 5</strong>.', placeholder: '25, 33', accepted: ['25,33'], isListOrder: true, scheme: '(a) 5 + 4 × 5 = 25 [2]   (b) 36 − 8 + 5 = 33 [2]' },
+    { qnum: 7, marks: 4, prompt: '(a) What is the complement of <strong>28°</strong>?<br>(b) Three angles meet at a full turn (360°); two are <strong>135°</strong> and <strong>115°</strong>. Find the third.<br>(c) How many degrees do you turn clockwise from <strong>North-West</strong> to <strong>East</strong>?', placeholder: '62°, 110°, 135°', accepted: ['62,110,135', '62°,110°,135°'], isListOrder: true, scheme: '(a) 62° [1]   (b) 110° [2]   (c) 135° [1]' },
+    { qnum: 8, marks: 2, prompt: 'If you draw <strong>∠KLM = 75°</strong>, which letter is at the vertex (corner), and what type of angle is it?', placeholder: 'L, Acute', accepted: ['l,acute'], isListOrder: true, scheme: 'Vertex is L [1], Acute angle [1]' },
+    { qnum: 9, marks: 4, prompt: 'Calculate: (a) <strong>6.38 × 5</strong> and (b) <strong>43.68 ÷ 7</strong>.', placeholder: '31.90, 6.24', accepted: ['31.90,6.24', '31.9,6.24'], isListOrder: true, scheme: '(a) 31.90 [2]   (b) 6.24 [2]' },
+    { qnum: 10, marks: 4, prompt: 'Sophie buys <strong>3</strong> cinema tickets at <strong>£8.75 each</strong> and <strong>2</strong> tubs of popcorn at <strong>£4.40 each</strong>. She pays with <strong>two £20 notes</strong>. How much change does she get?', placeholder: 'e.g. £4.95', accepted: ['4.95', '£4.95'], scheme: 'Tickets = £26.25, Popcorn = £8.80, Total = £35.05 [2]; Change = £40.00 − £35.05 = £4.95 [2]' },
+    { qnum: 11, marks: 4, prompt: 'Use the <strong>Two-Stage Method</strong> to calculate: (a) <strong>3.4 × 200</strong> and (b) <strong>28,000 ÷ 700</strong>.', placeholder: '680, 40', accepted: ['680,40'], isListOrder: true, scheme: '(a) 3.4 × 2 = 6.8, 6.8 × 100 = 680 [2]   (b) 28,000 ÷ 100 = 280, 280 ÷ 7 = 40 [2]' },
+    { qnum: 12, marks: 4, prompt: 'State the number of lines of symmetry for: (a) <strong>Equilateral triangle</strong>, (b) <strong>Parallelogram</strong>, (c) <strong>Letter H</strong>, (d) <strong>Letter M</strong>.', placeholder: '3, 0, 2, 1', accepted: ['3,0,2,1'], isListOrder: true, scheme: '(a) 3 [1]   (b) 0 [1]   (c) 2 [1]   (d) 1 [1]' }
+  ]
+};
+
+let currentTestData = null;
+let timerSeconds = 45 * 60;
+let timerInterval = null;
+let timerRunning = false;
+
+function startPracticeTest(which) {
+  document.getElementById('testResultBanner').classList.add('hidden');
+  if (which === 'A' || which === 'B') {
+    currentTestData = STATIC_TESTS[which];
+    document.getElementById('testBadge').textContent = `Practice Test ${which}`;
+  } else {
+    // Generate 12 balanced questions totaling 40 marks
+    const markDist = [2, 2, 2, 4, 4, 4, 4, 2, 5, 3, 4, 4];
+    const topicSeq = ['t1', 't1', 't1', 't2', 't3', 't4', 't5', 't5', 't6', 't6', 't7', 't8'];
+    currentTestData = topicSeq.map((tid, idx) => {
+      const pq = createProceduralQuestion(tid, 'ALL', 'ALL');
+      return {
+        qnum: idx + 1,
+        marks: markDist[idx],
+        prompt: pq.prompt,
+        placeholder: pq.placeholder,
+        accepted: pq.accepted,
+        isListOrder: pq.isListOrder,
+        scheme: `${pq.solution} <strong>[${markDist[idx]} marks]</strong>`
+      };
+    });
+    document.getElementById('testBadge').textContent = 'Random 40-Mark Block Test';
+  }
+
+  // Reset timer
+  clearInterval(timerInterval);
+  timerSeconds = 45 * 60;
+  timerRunning = true;
+  document.getElementById('timerToggleBtn').textContent = 'Pause Timer';
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (timerRunning && timerSeconds > 0) {
+      timerSeconds--;
+      updateTimerDisplay();
+    }
+  }, 1000);
+
+  renderTestQuestions();
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+  const s = String(timerSeconds % 60).padStart(2, '0');
+  document.getElementById('testTimerDisplay').textContent = `${m}:${s}`;
+}
+
+function toggleTestTimer() {
+  timerRunning = !timerRunning;
+  document.getElementById('timerToggleBtn').textContent = timerRunning ? 'Pause Timer' : 'Resume Timer';
+}
+
+function renderTestQuestions() {
+  const container = document.getElementById('testQuestionsContainer');
+  container.innerHTML = currentTestData.map(q => `
+    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200" id="test-card-${q.qnum}">
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-extrabold text-navy">Question ${q.qnum}</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-teal-light text-teal-dark text-xs font-bold">[${q.marks} marks]</span>
+      </div>
+      <div class="text-slate-800 text-sm sm:text-base mb-3">${q.prompt}</div>
+      <input type="text" id="test-inp-${q.qnum}" placeholder="${q.placeholder}" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:border-teal" />
+      <div id="test-scheme-${q.qnum}" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm"></div>
+    </div>
+  `).join('');
+}
+
+function gradePracticeTest() {
+  if (!currentTestData) return;
+  timerRunning = false;
+  document.getElementById('timerToggleBtn').textContent = 'Timer Stopped';
+
+  let earned = 0;
+  currentTestData.forEach(q => {
+    const val = document.getElementById(`test-inp-${q.qnum}`)?.value || '';
+    const ok = checkUserAnswer(q, val);
+    if (ok) earned += q.marks;
+
+    const schemeEl = document.getElementById(`test-scheme-${q.qnum}`);
+    schemeEl.classList.remove('hidden');
+    schemeEl.className = `mt-3 p-3 rounded-xl text-xs sm:text-sm ${ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+    schemeEl.innerHTML = `
+      <div class="font-bold mb-1">${ok ? `✓ Full Marks (${q.marks}/${q.marks})` : `✗ 0/${q.marks} Marks`}</div>
+      <div><strong>Marking Scheme:</strong> ${q.scheme}</div>
+    `;
+  });
+
+  const pct = Math.round((earned / 40) * 100);
+  const banner = document.getElementById('testResultBanner');
+  banner.classList.remove('hidden');
+  banner.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h3 class="text-lg font-extrabold text-emerald-900">Test Marked! Score: ${earned} / 40 (${pct}%)</h3>
+        <p class="text-sm text-emerald-800 mt-0.5">
+          ${pct >= 80 ? 'Outstanding S1 performance! You are well prepared for the Block Test.' : pct >= 60 ? 'Good effort! Review any red boxes below to boost your score even higher.' : 'Keep practising! Use the Question Bank & Worked Solutions on the topics you missed.'}
+        </p>
+      </div>
+      <button onclick="startPracticeTest('RANDOM')" class="px-4 py-2 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition">
+        Try Another 40-Mark Test
+      </button>
+    </div>
+  `;
+  banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ============================================================================
+// 11. MOBILE SIDEBAR & MODAL CONTROLS
+// ============================================================================
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('sidebarBackdrop');
+
+document.getElementById('mobileMenuBtn').onclick = () => {
+  sidebar.classList.remove('-translate-x-full');
+  backdrop.classList.remove('hidden');
+};
+
+function closeMobileSidebar() {
+  sidebar.classList.add('-translate-x-full');
+  backdrop.classList.add('hidden');
+}
+
+document.getElementById('closeSidebarBtn').onclick = closeMobileSidebar;
+backdrop.onclick = closeMobileSidebar;
+
+function confirmResetProgress() {
+  document.getElementById('modalTitle').textContent = 'Reset All Study Progress?';
+  document.getElementById('modalMessage').textContent = 'This will clear your answered history, mastery badges, and current streak. Generated questions will stay available.';
+  const modal = document.getElementById('appModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.getElementById('modalConfirmBtn').onclick = () => {
+    state.progress = {};
+    state.streak = 0;
+    saveState();
+    updateHeaderStats();
+    renderSidebar();
+    renderQuestions();
+    closeModal();
+  };
+}
+
+function closeModal() {
+  const modal = document.getElementById('appModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+// ============================================================================
+// 12. INITIAL BOOTSTRAP
+// ============================================================================
+window.onload = function() {
+  loadState();
+  updateHeaderStats();
+  renderSidebar();
+  renderReminders();
+  renderQuestions();
+};
+</script>
+<footer class="app-footer">
+  PHS | acamapps 2026
+</footer>
+</body>
+</html>
